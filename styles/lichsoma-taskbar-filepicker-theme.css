@@ -97,3 +97,21 @@ body[data-taskbar-theme] .lichsoma-taskbar-filepicker :is(.file, .dir, li.direct
   background: var(--ltb-active, #504455);
   color: var(--ltb-accent, #f0e4c8);
 }
+
+/* Preserve native transparent utility controls. */
+body[data-taskbar-theme] .lichsoma-taskbar-filepicker :is(button, a.button):is(.plain, .inline-control, .header-control):not(.ui-control) {
+  --button-background-color: transparent;
+  --button-border-color: transparent;
+  --button-hover-background-color: transparent;
+  background: transparent;
+  border-color: transparent;
+}
+body[data-taskbar-theme] .lichsoma-taskbar-filepicker :is(button, a.button):is(.plain, .inline-control, .header-control):not(.ui-control):not(:disabled, [aria-disabled="true"]):is(:hover, :focus-visible) {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ltb-accent, #f0e4c8);
+}
+body[data-taskbar-theme] .lichsoma-taskbar-filepicker :is(button, a.button):is(.plain, .inline-control, .header-control):not(:disabled, [aria-disabled="true"]):focus-visible {
+  outline: 1px solid var(--ltb-accent, #f0e4c8);
+  outline-offset: 2px;
+}
