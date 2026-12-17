@@ -101,6 +101,7 @@ https://github.com/LichSOMA/lichsoma-taskbar/releases/latest/download/module.jso
 ### 3.0.2
 
 - 파일 선택창의 입력 안내 문구와 선택 목록 가시성을 개선했습니다.
+- 플레이스홀더 전용 색상을 분리하고 입력값의 명도를 조정해, 안내 문구와 실제 값을 명확히 구분했습니다.
 
 ### 3.0.1
 
