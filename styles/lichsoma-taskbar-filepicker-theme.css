@@ -23,6 +23,9 @@ body[data-taskbar-theme] .lichsoma-taskbar-filepicker :is(button, a.button, inpu
   --button-focus-outline-color: var(--ltb-accent, #f0e4c8);
   --input-background-color: var(--ltb-control, #29252e);
   --input-text-color: var(--ltb-text, #e8e5df);
+  --input-focus-text-color: var(--ltb-text, #e8e5df);
+  --input-placeholder-color: var(--ltb-muted, #a6a0ae);
+  --color-select-option-bg: var(--ltb-control, #29252e);
   --input-border-color: var(--ltb-border, #59535f);
   --input-focus-outline-color: var(--ltb-accent, #f0e4c8);
   --checkbox-checked-color: var(--ltb-accent, #f0e4c8);
@@ -73,7 +76,19 @@ body[data-taskbar-theme] .lichsoma-taskbar-filepicker :is(button:not(.icon, [cla
 body[data-taskbar-theme] .lichsoma-taskbar-filepicker :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select, textarea) {
   background: var(--input-background-color);
   color: var(--input-text-color);
+  caret-color: var(--input-text-color);
   border-color: var(--input-border-color);
+}
+body[data-taskbar-theme] .lichsoma-taskbar-filepicker :is(input, textarea)::placeholder {
+  color: var(--ltb-muted, #a6a0ae);
+  opacity: 1;
+}
+body[data-taskbar-theme] .lichsoma-taskbar-filepicker :is(option, optgroup) {
+  background: var(--ltb-control, #29252e);
+  color: var(--ltb-text, #e8e5df);
+}
+body[data-taskbar-theme] .lichsoma-taskbar-filepicker :is(option, optgroup):disabled {
+  color: var(--ltb-muted, #a6a0ae);
 }
 body[data-taskbar-theme] .lichsoma-taskbar-filepicker :is(button, a.button) {
   background: var(--button-background-color);
