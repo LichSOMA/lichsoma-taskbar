@@ -1,5 +1,20 @@
 /* Only windows identified by Foundry's FilePicker render hooks opt in.
  * Palette values follow Taskbar; Simple Dark supplies the original dark defaults. */
+body[data-taskbar-theme] .lichsoma-taskbar-filepicker {
+  --ltb-input-value: var(--ltb-text, #e8e5df);
+  --ltb-input-placeholder: #9b939f;
+}
+body[data-taskbar-theme="simple-light"] .lichsoma-taskbar-filepicker {
+  --ltb-input-value: #171b24;
+  --ltb-input-placeholder: #55566c;
+}
+body[data-taskbar-theme="retro-terminal"] .lichsoma-taskbar-filepicker {
+  --ltb-input-placeholder: #5b9f83;
+}
+body[data-taskbar-theme="terminal-red"] .lichsoma-taskbar-filepicker {
+  --ltb-input-value: #ffb8b8;
+  --ltb-input-placeholder: #b96d75;
+}
 body[data-taskbar-theme] .lichsoma-taskbar-filepicker,
 body[data-taskbar-theme] .lichsoma-taskbar-filepicker :is(button, a.button, input, select, textarea, .ui-control) {
   --color-text-primary: var(--ltb-text, #e8e5df);
@@ -22,9 +37,9 @@ body[data-taskbar-theme] .lichsoma-taskbar-filepicker :is(button, a.button, inpu
   --button-hover-text-color: var(--ltb-accent, #f0e4c8);
   --button-focus-outline-color: var(--ltb-accent, #f0e4c8);
   --input-background-color: var(--ltb-control, #29252e);
-  --input-text-color: var(--ltb-text, #e8e5df);
-  --input-focus-text-color: var(--ltb-text, #e8e5df);
-  --input-placeholder-color: var(--ltb-muted, #a6a0ae);
+  --input-text-color: var(--ltb-input-value);
+  --input-focus-text-color: var(--ltb-input-value);
+  --input-placeholder-color: var(--ltb-input-placeholder);
   --color-select-option-bg: var(--ltb-control, #29252e);
   --input-border-color: var(--ltb-border, #59535f);
   --input-focus-outline-color: var(--ltb-accent, #f0e4c8);
@@ -80,12 +95,12 @@ body[data-taskbar-theme] .lichsoma-taskbar-filepicker :is(input:not([type="check
   border-color: var(--input-border-color);
 }
 body[data-taskbar-theme] .lichsoma-taskbar-filepicker :is(input, textarea)::placeholder {
-  color: var(--ltb-muted, #a6a0ae);
+  color: var(--ltb-input-placeholder);
   opacity: 1;
 }
 body[data-taskbar-theme] .lichsoma-taskbar-filepicker :is(option, optgroup) {
   background: var(--ltb-control, #29252e);
-  color: var(--ltb-text, #e8e5df);
+  color: var(--ltb-input-value);
 }
 body[data-taskbar-theme] .lichsoma-taskbar-filepicker :is(option, optgroup):disabled {
   color: var(--ltb-muted, #a6a0ae);
