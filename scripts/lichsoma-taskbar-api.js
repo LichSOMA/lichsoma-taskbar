@@ -1,4 +1,4 @@
-// LichSOMA's Taskbar - Public Extension API
+import {prepareMenuButton, requestLayout, toggleMenu, updateMenu, positionNotification} from './lichsoma-taskbar-menus.js';
 
 const MODULE_ID = 'lichsoma-taskbar';
 const API_VERSION = 1;
@@ -7,7 +7,10 @@ const CAPABILITIES = Object.freeze({
   buttons: true,
   buttonState: true,
   buttonBadges: true,
+  badgePulse: true,
   buttonOrder: true,
+  buttonGroups: true,
+  buttonAnchors: true,
   readyHook: true
 });
 const EXTENSION_CONTAINER_ID = 'taskbar-extension-buttons';
@@ -55,8 +58,15 @@ function normalizeButtonDefinition(input, previous = null) {
     throw new TypeError(`Taskbar button '${id}' onContextMenu must be a function.`);
   }
 
+  let group = null;
+  if (merged.group != null) {
+    const key = String(merged.group.id ?? '').trim();
+    if (!/^[A-Za-z0-9._:-]+$/.test(key)) throw new TypeError('Invalid taskbar group id.');
+    group = Object.freeze({id:key, title:merged.group.title || key, icon:String(merged.group.icon || icon)});
+  }
   return Object.freeze({
     id,
+    group,
     icon,
     label,
     title: merged.title ?? '',
@@ -191,31 +201,120 @@ function applyDefinitionToElement(button, definition) {
   }
 }
 
+
+const groups = new Map();
+const anchors = new Map();
+let resizeObserver;
+
+function getButtonAnchor(id) {
+  const key = String(id ?? '').trim();
+  const button = anchors.get(key);
+  return registrations.get(key)?.visible && button?.isConnected && !button.hidden && button.offsetWidth ? button : null;
+}
+
+// Signal an actual arrival, even if another member already has an unread dot.
+// Wait for the adapter's synchronous badge update, coalescing one batch.
+const pendingPulses = new WeakSet();
+function pulseButtonBadge(button) {
+  if (!button || !globalThis.requestAnimationFrame || pendingPulses.has(button)) return;
+  pendingPulses.add(button);
+  requestAnimationFrame(() => {
+    pendingPulses.delete(button);
+    const dot = button.querySelector('.taskbar-extension-badge.dot:not([hidden])');
+    if (!dot?.offsetWidth || !dot.animate) return;
+    dot.animate([{scale:'1'}, {scale:'1.55',offset:0.4}, {scale:'1'}], {duration:280,easing:'ease-out'});
+  });
+}
+
+function memberAction(id, property) {
+  return event => {
+    const entry = registrations.get(id);
+    if (entry?.visible && !entry.disabled) return entry[property]?.(event,createButtonHandle(id));
+  };
+}
+
+function groupItems(members) {
+  return members.map(entry => ({
+    id:entry.id, name:resolveText(entry.title) || entry.label || resolveText(entry.ariaLabel) || entry.id,
+    icon:entry.icon, active:entry.active, disabled:entry.disabled, badge:normalizeBadge(entry.badge),
+    run:memberAction(entry.id,'onClick'),
+    context:entry.onContextMenu ? memberAction(entry.id,'onContextMenu') : null
+  }));
+}
+
+function groupButton(group, members) {
+  let button = groups.get(group.id);
+  if (!button) {
+    button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'taskbar-icon-btn taskbar-extension-btn ltb-group';
+    button.dataset.taskbarGroup = group.id;
+    button.innerHTML = '<i aria-hidden="true"></i><span class="taskbar-extension-badge dot" aria-hidden="true"></span>';
+    prepareMenuButton(button);
+    button.addEventListener('click',event=>{
+      const entries = listButtons().filter(b=>b.visible && b.group?.id === group.id);
+      if (entries.length > 1) toggleMenu(button, resolveText(entries[0].group.title), groupItems(entries), {keyboard:event.detail===0});
+    });
+    groups.set(group.id,button);
+  }
+  const unread = members.filter(b=>normalizeBadge(b.badge).visible).length;
+  const title = resolveText(group.title);
+  const summary = game.i18n.format('Taskbar.Group.Summary',{title,count:members.length,unread});
+  button.title = summary;
+  button.setAttribute('aria-label',summary);
+  button.disabled = members.every(entry=>entry.disabled);
+  button.firstElementChild.className = group.icon || members[0].icon;
+  button.lastElementChild.hidden = !unread;
+  button.classList.toggle('active',members.some(entry=>entry.active));
+  if (button.getAttribute('aria-expanded') === 'true') updateMenu(button,groupItems(members));
+  return button;
+}
+
 function renderRegisteredButtons() {
   const container = getContainer();
   if (!container) return false;
+  const ordered = listButtons();
+  const buckets = new Map();
+  for (const entry of ordered) {
+    if (!entry.group || !entry.visible) continue;
+    if (!buckets.has(entry.group.id)) buckets.set(entry.group.id,[]);
+    buckets.get(entry.group.id).push(entry);
+  }
 
-  const ordered = [...registrations.values()]
-    .sort((a, b) => (a.order - b.order) || a.id.localeCompare(b.id));
-  const liveIds = new Set(ordered.map((definition) => definition.id));
-
-  for (const [id, element] of renderedButtons.entries()) {
-    if (!liveIds.has(id) || !element.isConnected) {
+  const next = [];
+  anchors.clear();
+  for (const entry of ordered) {
+    const members = entry.visible && entry.group && buckets.get(entry.group.id);
+    if (members?.length > 1) {
+      if (entry !== members[0]) continue;
+      const button = groupButton(entry.group,members);
+      for (const member of members) anchors.set(member.id,button);
+      next.push(button);
+      continue;
+    }
+    let button = renderedButtons.get(entry.id);
+    if (!button) {
+      button = createButtonElement(entry);
+      renderedButtons.set(entry.id,button);
+    }
+    applyDefinitionToElement(button,entry);
+    if (entry.visible) anchors.set(entry.id,button);
+    next.push(button);
+  }
+  const live = new Set(next);
+  for (const map of [renderedButtons,groups]) {
+    for (const [id,element] of map) {
+      if (live.has(element)) continue;
+      updateMenu(element,null);
       element.remove();
-      renderedButtons.delete(id);
+      map.delete(id);
     }
   }
-
-  for (const definition of ordered) {
-    let button = renderedButtons.get(definition.id);
-    if (!button || !button.isConnected) {
-      button = createButtonElement(definition);
-      renderedButtons.set(definition.id, button);
-    }
-    applyDefinitionToElement(button, definition);
-    container.appendChild(button);
-  }
-
+  // Preserve keyboard focus and existing nodes on badge-only updates.
+  next.forEach((button,i)=>{
+    if (container.children[i] !== button) container.insertBefore(button,container.children[i] ?? null);
+  });
+  requestLayout();
   return true;
 }
 
@@ -248,7 +347,10 @@ function unregisterButton(id) {
   const element = renderedButtons.get(key);
   if (element) element.remove();
   renderedButtons.delete(key);
-  if (existed) Hooks?.callAll?.('lichsoma-taskbar.buttonUnregistered', key);
+  if (existed) {
+    renderRegisteredButtons();
+    Hooks?.callAll?.('lichsoma-taskbar.buttonUnregistered', key);
+  }
   return existed;
 }
 
@@ -292,6 +394,12 @@ function listButtons() {
 
 function notifyTaskbarReady() {
   readyGeneration += 1;
+  resizeObserver?.disconnect();
+  const right = getContainer()?.closest('.taskbar-right');
+  if (right) {
+    resizeObserver = new ResizeObserver(requestLayout);
+    resizeObserver.observe(right);
+  }
   renderRegisteredButtons();
   Hooks?.callAll?.('lichsoma-taskbar.ready', publicApi, readyGeneration);
 }
@@ -309,6 +417,9 @@ const publicApi = Object.freeze({
   setButtonDisabled,
   getButton,
   listButtons,
+  getButtonAnchor,
+  pulseButtonBadge,
+  positionNotification,
   render: renderRegisteredButtons,
   notifyTaskbarReady
 });

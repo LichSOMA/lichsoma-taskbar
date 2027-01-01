@@ -1,7 +1,7 @@
 import {getTaskbarAppearanceSetting, setTaskbarAppearanceSetting, APPEARANCE_CHANGED} from './lichsoma-taskbar-appearance-storage.js';
 const MODULE_ID = 'lichsoma-taskbar';
 const SETTING = 'taskbarWebfontCSS';
-const ROOTS = ':is(#lichsoma-taskbar, #taskbar-player-list-panel, #taskbar-system-menu-panel, #taskbar-quest-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, .lichsoma-taskbar-filepicker)';
+const ROOTS = ':is(#lichsoma-taskbar, #taskbar-player-list-panel, #taskbar-scene-panel, #taskbar-right-menu, #taskbar-system-menu-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, .lichsoma-taskbar-filepicker)';
 export function registerTaskbarWebfontSetting() {
   document.addEventListener(APPEARANCE_CHANGED, event => { if (event.detail.key === SETTING || event.detail.key === '*') applyTaskbarWebfont(); });
   game.settings.register(MODULE_ID, SETTING, {scope:'client', config:false, type:String, default:'', onChange:applyTaskbarWebfont});
@@ -26,7 +26,7 @@ export function applyTaskbarWebfont() {
   if (variation) rules.push(`font-variation-settings:${variation} !important`);
   // Target text controls/labels only. Font Awesome and document payloads keep
   // their own font face; removing the CSS restores theme typography naturally.
-  const text = ':is(button:not(.icon, [class*="fa-"], .fas, .far), input, select, .taskbar-datetime-line, .stat-label, .stat-value, .player-name, .screen-title, .screen-item-name, .quest-item-title, .quest-objective-text, .system-menu-btn, .system-menu-search-item .item-name, .window-title, label, .file-name, .directory-name)';
+  const text = ':is(button:not(.icon, [class*="fa-"], .fas, .far), input, select, .taskbar-datetime-line, .taskbar-window-btn .window-name, .player-list-title, .tags-dialog-title, .stat-label, .stat-value, .player-name, .screen-title, .screen-item-name, .system-menu-btn, .system-menu-search-item .item-name, .window-title, label, .file-name, .directory-name)';
   style.textContent = `${css}\nbody[data-taskbar-theme] ${ROOTS}, body[data-taskbar-theme] ${ROOTS} ${text} {${rules.join(';')}}`;
 }
 

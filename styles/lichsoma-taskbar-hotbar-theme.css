@@ -1,0 +1,115 @@
+/* Native hotbar only. Keep Foundry in charge of slot layout and key bindings. */
+body[data-taskbar-theme="simple-dark"] #hotbar.lichsoma-taskbar-hotbar {
+  --ltb-slot-fill: #373440;
+  --ltb-slot-line: #756b62;
+}
+
+body[data-taskbar-theme="simple-light"] #hotbar.lichsoma-taskbar-hotbar {
+  --ltb-slot-fill: #94a0b1;
+  --ltb-slot-line: #5f7189;
+}
+
+body[data-taskbar-theme="terminal-green"] #hotbar.lichsoma-taskbar-hotbar {
+  --ltb-slot-fill: #14392c;
+  --ltb-slot-line: #398364;
+  --ltb-slot-focus: var(--ltb-text);
+  --ltb-slot-ink: var(--ltb-accent);
+}
+
+body[data-taskbar-theme="terminal-red"] #hotbar.lichsoma-taskbar-hotbar {
+  --ltb-slot-fill: #411d25;
+  --ltb-slot-line: #994450;
+  --ltb-slot-focus: var(--ltb-text);
+  --ltb-slot-ink: var(--ltb-accent);
+}
+
+body[data-taskbar-theme="fantasy"] #hotbar.lichsoma-taskbar-hotbar {
+  --ltb-slot-fill: #352e54;
+  --ltb-slot-line: #7768a3;
+}
+
+body[data-taskbar-theme="orbital"] #hotbar.lichsoma-taskbar-hotbar {
+  --ltb-slot-fill: #1b3953;
+  --ltb-slot-line: #447da0;
+  --ltb-slot-focus: #56dbfa;
+}
+
+body[data-taskbar-theme="gothic-horror"] #hotbar.lichsoma-taskbar-hotbar {
+  --ltb-slot-fill: #35212e;
+  --ltb-slot-line: #81455a;
+  --ltb-slot-focus: #d9899e;
+}
+
+body[data-taskbar-theme] #hotbar.lichsoma-taskbar-hotbar {
+  --key-bg-color-empty: var(--ltb-slot-fill);
+  --key-bg-color-full: var(--ltb-slot-fill);
+  --key-text-color: var(--ltb-slot-ink, var(--ltb-text));
+  --page-control-color: var(--key-text-color);
+
+  /* Keep the native fade timing and respect a higher opacity preference. */
+  &.faded-ui:not(:hover, :focus-within, .detached *) {
+    opacity: max(0.7, var(--ui-fade-opacity, 0.4));
+  }
+
+  &.faded-ui:focus-within { opacity: 1; }
+
+  & :is(#hotbar-page-controls,#hotbar-controls-left > button,#hotbar-controls-right > div.flexcol > button) {
+    --control-bg-color: var(--ltb-slot-fill);
+    --control-border-color: var(--ltb-slot-line);
+    --control-hover-border-color: var(--ltb-slot-focus, var(--ltb-accent));
+  }
+
+  /* Match the native page group. Keep all six actions and the gap between rows. */
+  & :is(#hotbar-controls-left,#hotbar-controls-right > div.flexcol) > button {
+    background:var(--control-bg-color);
+    color:var(--key-text-color);
+    border:0;
+    outline:1px solid var(--control-border-color);
+    opacity:1;
+    &:is(:hover,:focus-visible,[aria-pressed=true],.active) {
+      background:var(--ltb-hover);
+      outline-color:var(--control-hover-border-color);
+      color:var(--ltb-accent);
+    }
+    &:disabled {opacity:.55}
+  }
+  & #hotbar-page-controls .hotbar-page-control {color:var(--key-text-color)}
+  & #hotbar-page-controls .hotbar-page-control:is(:hover,:focus-visible) {color:var(--ltb-accent);background:var(--ltb-hover)}
+  & #hotbar-page-controls .hotbar-page-number { color: var(--key-text-color); }
+
+  /* Leave the native two-pixel border available for hover and drop feedback. */
+  & #action-bar > .slot {
+    --slot-color: var(--ltb-slot-fill);
+    outline: 1px solid var(--ltb-slot-line);
+    outline-offset: -1px;
+  }
+
+  & #action-bar > .slot:is(:hover, :focus-visible, .drop-target) {
+    border-color: var(--ltb-slot-focus, var(--ltb-accent));
+    outline-color: var(--ltb-slot-focus, var(--ltb-accent));
+  }
+
+  & #action-bar > .slot.drop-target { background-color: var(--ltb-slot-fill); }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  body[data-taskbar-theme] #hotbar.lichsoma-taskbar-hotbar.faded-ui { opacity: 1; }
+}
+
+body[data-taskbar-theme="detective"] #hotbar.lichsoma-taskbar-hotbar {
+  --ltb-slot-fill: #b8a583;
+  --ltb-slot-line: #695841;
+}
+body[data-taskbar-theme="neon"] #hotbar.lichsoma-taskbar-hotbar {
+  --ltb-slot-fill: #39214f;
+  --ltb-slot-line: #a457b9;
+}
+
+/* Only tint Foundry's white, monochrome default macro glyph. */
+body:is([data-taskbar-theme="simple-light"],[data-taskbar-theme="detective"]) #hotbar.lichsoma-taskbar-hotbar {
+  & #action-bar .slot-icon:is([src="icons/svg/dice-target.svg"],[src$="/icons/svg/dice-target.svg"]) {
+    filter:brightness(0) saturate(100%) invert(13%) sepia(18%) saturate(1150%) hue-rotate(175deg);
+  }
+  &.faded-ui:not(:hover,:focus-within,.detached *) {opacity:max(.86,var(--ui-fade-opacity,.4))}
+  & #action-bar .slot .key {color:var(--ltb-text);background:var(--ltb-control);text-shadow:none}
+}

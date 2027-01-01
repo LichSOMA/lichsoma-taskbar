@@ -220,10 +220,6 @@ window.createSystemMenuPanel = function() {
       <i class="fa-solid fa-circle-user"></i>
       <span>${game.i18n.localize('Taskbar.Menu.UserManagement')}</span>
     </button>
-    <button class="system-menu-btn" id="menu-modules">
-      <i class="fa-solid fa-gear"></i>
-      <span>${game.i18n.localize('Taskbar.Menu.Modules')}</span>
-    </button>
   ` : '';
   
   // GM 전용 게임 종료 버튼 (조건부로 포함)
@@ -324,28 +320,6 @@ window.createSystemMenuPanel = function() {
       }
       const logoBtn = document.querySelector('.taskbar-logo');
       toggleSystemMenu(logoBtn); // 메뉴 닫기
-    });
-    
-    // 모듈 설정 버튼
-    panel.querySelector('#menu-modules').addEventListener('click', () => {
-      // 메뉴를 먼저 닫기 (설정 앱이 열릴 때 발생하는 이벤트가 메뉴를 다시 열지 않도록)
-      const logoBtn = document.querySelector('.taskbar-logo');
-      toggleSystemMenu(logoBtn);
-      
-      // 설정 탭의 "모듈 관리" 버튼과 동일한 동작
-      const modulesButton = document.querySelector('button[data-action="openApp"][data-app="modules"]');
-      if (modulesButton) {
-        // 약간의 지연 후 앱 열기 (메뉴가 완전히 닫힌 후)
-        setTimeout(() => {
-          modulesButton.click();
-        }, 100);
-      } else {
-        // 버튼을 찾지 못하면 직접 앱 열기
-        setTimeout(() => {
-          const moduleConfig = new ModuleManagement();
-          moduleConfig.render(true);
-        }, 100);
-      }
     });
     
     // 셋업으로 돌아가기 버튼

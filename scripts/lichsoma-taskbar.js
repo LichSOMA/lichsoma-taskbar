@@ -1,7 +1,9 @@
+import {prepareMenuButton, toggleMenu} from './lichsoma-taskbar-menus.js';
 import {APPEARANCE_DEFAULTS} from './lichsoma-taskbar-appearance-storage.js';
 // LichSOMA's Taskbar Script
 import {applyTaskbarTheme, registerTaskbarThemeSetting, initializeTaskbarAppearance} from './lichsoma-taskbar-theme.js';
 import {registerTaskbarWebfontSetting, applyTaskbarWebfont} from './lichsoma-taskbar-webfont.js';
+import {registerSceneNavigationSetting, setupSceneNavigation} from './lichsoma-taskbar-scenes.js';
 
 const DialogV2 = window.LichsomaTaskbarCompat?.DialogV2 ?? foundry?.applications?.api?.DialogV2 ?? globalThis.DialogV2;
 
@@ -11,7 +13,10 @@ let draggedButton = null;
 /** 유저 호출 메시지: 움직임 감지 후 지연 사라짐·리스너 정리용 */
 let userCallDismissTimeout = null;
 let userCallInteractionAbort = null;
-const BASE_WINDOW_SELECTORS = ['.application', '.window-app', '.sidebar-popout', 'dialog.application', 'dialog.dialog'];
+const windowVisibility = new WeakMap();
+const windowLayers = new WeakMap();
+const windowMinimized = new WeakMap();
+const BASE_WINDOW_SELECTORS = ['.application', '.window-app', '.sidebar-popout', 'dialog.application', 'dialog.dialog', '[data-lichsoma-taskbar-window]'];
 
 // localStorage에서 순서 불러오기
 function loadWindowOrder() {
@@ -52,6 +57,7 @@ Hooks.once('ready', async () => {
 });
 
 function registerSettings() {
+  registerSceneNavigationSetting();
   registerTaskbarThemeSetting();
   registerTaskbarWebfontSetting();
   game.settings.register('lichsoma-taskbar', 'taskbarColor', {
@@ -81,7 +87,7 @@ function registerSettings() {
     onChange: applyTaskbarTheme
   });
 
-  // GM 전용: 작업표시줄 초대 링크 버튼 표시 (퀘스트 리스트 활성화와 동일하게 모듈 설정에서 on/off)
+  // GM 전용: 작업표시줄 초대 링크 버튼 표시
   game.settings.register('lichsoma-taskbar', 'showInvitationsButton', {
     name: 'Taskbar.ShowInvitationsButton',
     hint: 'Taskbar.ShowInvitationsButtonHint',
@@ -161,12 +167,7 @@ function patchApplicationMinimize() {
       if (element) {
         const htmlElement = element instanceof jQuery ? element[0] : element;
         if (htmlElement) {
-          // dialog 요소인 경우
-          if (htmlElement.tagName === 'DIALOG') {
-            htmlElement.close();
-          } else {
-            htmlElement.style.display = 'none';
-          }
+          if (!htmlElement.matches(':modal')) htmlElement.style.display = 'none';
           
           // 테스크바 업데이트
           setTimeout(() => {
@@ -195,12 +196,7 @@ function patchApplicationMinimize() {
         if (element) {
           const htmlElement = element instanceof jQuery ? element[0] : element;
           if (htmlElement) {
-            // dialog 요소인 경우
-            if (htmlElement.tagName === 'DIALOG') {
-              htmlElement.close();
-            } else {
-              htmlElement.style.display = 'none';
-            }
+            if (!htmlElement.matches(':modal')) htmlElement.style.display = 'none';
             
             // 테스크바 업데이트
             setTimeout(() => {
@@ -237,6 +233,9 @@ function createTaskbar() {
       <button class="taskbar-icon-btn" id="taskbar-players-btn" title="${game.i18n.localize('Taskbar.Users')}">
         <i class="fa-solid fa-users"></i>
       </button>
+      <button type="button" class="taskbar-icon-btn" id="taskbar-scenes-btn" aria-controls="taskbar-scene-panel" aria-expanded="false" hidden>
+        <i class="fa-solid fa-photo-film" aria-hidden="true"></i>
+      </button>
       <button class="taskbar-icon-btn" id="taskbar-screen-btn" title="${game.i18n.localize('Taskbar.Screen')}">
         <i class="fa-solid fa-book"></i>
       </button>
@@ -255,9 +254,6 @@ function createTaskbar() {
     </div>
     <div class="taskbar-right">
       <div class="taskbar-extension-buttons" id="taskbar-extension-buttons" aria-label="${game.i18n.localize('Taskbar.Extensions')}"></div>
-      <button class="taskbar-icon-btn" id="taskbar-quest-btn" title="${game.i18n.localize('Taskbar.Quest')}">
-        <i class="fa-solid fa-scroll"></i>
-      </button>
       <button class="taskbar-icon-btn" id="taskbar-close-btn" title="${game.i18n.localize('Taskbar.Close')}">
         <i class="fa-solid fa-xmark"></i>
       </button>
@@ -314,22 +310,8 @@ function createTaskbar() {
   if (typeof window.createScreenPanel === 'function') {
     window.createScreenPanel();
   }
+  setupSceneNavigation(taskbar);
   
-  // 퀘스트 패널 생성 (실패해도 테스크바·윈도우 감지 훅은 반드시 등록되도록 분리)
-  if (typeof window.createQuestListPanel === 'function') {
-    try {
-      window.createQuestListPanel();
-    } catch (err) {
-      console.error('lichsoma-taskbar | createQuestListPanel failed:', err);
-    }
-  }
-  if (typeof window.applyQuestListSetting === 'function') {
-    try {
-      window.applyQuestListSetting();
-    } catch (err) {
-      console.error('lichsoma-taskbar | applyQuestListSetting failed:', err);
-    }
-  }
   applyInvitationsButtonSetting();
   
   // 플레이어 버튼 클릭 이벤트
@@ -363,14 +345,6 @@ function createTaskbar() {
     }
   });
   
-  // 퀘스트 버튼 클릭 이벤트
-  const questBtn = taskbar.querySelector('#taskbar-quest-btn');
-  questBtn.addEventListener('click', (e) => {
-    e.target.blur(); // focus 제거
-    if (typeof window.toggleQuestList === 'function') {
-      window.toggleQuestList(questBtn);
-    }
-  });
   
   // 닫기 버튼 클릭 이벤트
   const closeBtn = taskbar.querySelector('#taskbar-close-btn');
@@ -381,9 +355,15 @@ function createTaskbar() {
   
   // 설정 버튼 클릭 이벤트
   const settingsBtn = taskbar.querySelector('#taskbar-settings-btn');
-  settingsBtn.addEventListener('click', (e) => {
-    e.target.blur(); // focus 제거
-    openGameSettings();
+  if (game.user.isGM) prepareMenuButton(settingsBtn);
+  settingsBtn.addEventListener('click', event => {
+    if (!game.user.isGM) return openGameSettings();
+    toggleMenu(settingsBtn,game.i18n.localize('Taskbar.Settings'),[
+      {id:'game',name:game.i18n.localize('Taskbar.Group.Game'),icon:'fa-solid fa-gears',run:openGameSettings},
+      {id:'modules',name:game.i18n.localize('Taskbar.Group.Modules'),icon:'fa-solid fa-puzzle-piece',run:()=>{
+        if (game.user.isGM) new foundry.applications.sidebar.apps.ModuleManagement().render({force:true});
+      }}
+    ],{showCount:false,keyboard:event.detail===0});
   });
 
   // 초대 링크 (GM 전용)
@@ -418,36 +398,16 @@ function createTaskbar() {
       }
     }
     
-    // 퀘스트 패널은 외부 클릭으로 닫히지 않음 (버튼 토글 또는 전투 시작으로만 닫힘)
     // 스크린 패널은 외부 클릭으로 닫히지 않음 (버튼 토글 또는 다른 패널 열기로만 닫힘)
   });
   
-  // 성능 통계 업데이트
-  setInterval(() => {
-    updatePerformanceStats();
-  }, 1000);
-  
-  // 채팅 탭 버튼 우클릭 막기
-  function blockChatTabRightClick() {
-    const chatTabBtn = document.querySelector('button[data-action="tab"][data-tab="chat"]');
-    if (chatTabBtn) {
-      // 우클릭(contextmenu) 이벤트만 차단
-      chatTabBtn.addEventListener('contextmenu', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        e.stopImmediatePropagation();
-        return false;
-      }, true);
-    } else {
-      setTimeout(blockChatTabRightClick, 300);
-    }
-  }
-  
-  blockChatTabRightClick();
-  
-  // 초기 윈도우 목록 업데이트
-  updateTaskbarWindows();
-  
+  updatePerformanceStats();
+  document.addEventListener('contextmenu', e => {
+    if (!e.target.closest?.('button[data-action="tab"][data-tab="chat"]')) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }, true);
+
   // 전역 더블클릭 이벤트 가로채기 (모든 윈도우 헤더에 적용)
   document.addEventListener('dblclick', (e) => {
     // window-header 또는 그 자식 요소를 더블클릭한 경우
@@ -472,11 +432,7 @@ function createTaskbar() {
     e.stopImmediatePropagation();
     
     // 테스크바에 최소화
-    if (windowElement.tagName === 'DIALOG') {
-      windowElement.close();
-    } else {
-      windowElement.style.display = 'none';
-    }
+    if (!windowElement.matches(':modal')) windowElement.style.display = 'none';
     
     // 테스크바 업데이트
     setTimeout(() => updateTaskbarWindows(), 10);
@@ -515,48 +471,47 @@ function createTaskbar() {
   });
   
   // MutationObserver로 윈도우 추가/제거/스타일 변화 감지
-  const observer = new MutationObserver((mutations) => {
-    let shouldUpdate = false;
-    
-    mutations.forEach((mutation) => {
-      mutation.addedNodes.forEach((node) => {
-        if (node.nodeType === 1 && isTrackedWindowElement(node)) {
-          shouldUpdate = true;
-        }
-      });
-      
-      mutation.removedNodes.forEach((node) => {
-        if (node.nodeType === 1 && isTrackedWindowElement(node)) {
-          shouldUpdate = true;
-        }
-      });
-      
-      if (mutation.type === 'attributes' && (mutation.attributeName === 'style' || mutation.attributeName === 'open')) {
-        const target = mutation.target;
-        if (isTrackedWindowElement(target)) {
-          shouldUpdate = true;
-        }
-      }
-    });
-    
-    // 새로 추가된 윈도우는 Foundry가 z-order/포커스를 관리하므로 여기서 bringToFront 하지 않음.
-    // (재렌더로 DOM이 바뀔 때 '새 창'으로 오인해 순서가 뒤섞이는 문제 방지)
-    
-    if (shouldUpdate) {
-      // ui.windows 업데이트를 기다리기 위해 충분한 지연
-      setTimeout(() => {
-        updateTaskbarWindows();
-      }, 100);
+  let refreshPending = false;
+  const onWindowsChanged = mutations => {
+    if (statsObserver && (!statsObserver.fps?.isConnected || !statsObserver.latency?.isConnected) && mutations.some(r => r.type === 'childList' && Array.from(r.addedNodes).some(n =>
+      n.nodeType === 1 && (n.matches('#fps, #latency') || (n.childElementCount && n.querySelector('#fps, #latency')))))) {
+      updatePerformanceStats();
     }
-  });
-  
-  observer.observe(document.body, { 
-    childList: true, 
-    subtree: true,
-    attributes: true,
-    attributeFilter: ['style', 'class', 'open']
-  });
-  
+    if (refreshPending) return;
+    let layerChanged = false;
+    const changed = mutations.some(record => {
+      if (record.type === 'attributes') {
+        if (record.attributeName === 'data-lichsoma-taskbar-window') return true;
+        if (!isTrackedWindowElement(record.target)) return false;
+        if (record.attributeName === 'class') {
+          if (record.target.classList.contains('minimized') !== windowMinimized.get(record.target)) layerChanged = true;
+          return false;
+        }
+        if (record.attributeName !== 'style') return true;
+        // Position and size changes alone do not affect the tabs.
+        if (windowLayers.get(record.target) !== record.target.style.zIndex) layerChanged = true;
+        return windowVisibility.get(record.target) !== isWindowHidden(record.target);
+      }
+      if (record.target.closest?.('#fps, #latency')) return false;
+      return Array.from(record.addedNodes).some(isTrackedWindowElement)
+        || Array.from(record.removedNodes).some(isTrackedWindowElement);
+    });
+    if (!changed) {
+      if (layerChanged) syncFrontWindowTab();
+      return;
+    }
+    refreshPending = true;
+    setTimeout(() => {
+      refreshPending = false;
+      updateTaskbarWindows();
+    }, 100);
+  };
+  // Watch window attributes only on actual windows. Keep discovery for nested popouts.
+  windowAttributes = new MutationObserver(onWindowsChanged);
+  const observer = new MutationObserver(onWindowsChanged);
+  observer.observe(document.body, {childList: true, subtree: true, attributeFilter: ['data-lichsoma-taskbar-window']});
+  updateTaskbarWindows();
+
   // 표준 훅도 등록
   Hooks.on('renderItemSheet', (app, html, data) => {
     setTimeout(() => updateTaskbarWindows(), 50);
@@ -682,10 +637,8 @@ function findApplicationForElement(element) {
   return null;
 }
 
-function getTrackedWindowSelector() {
-  const selectors = [...BASE_WINDOW_SELECTORS].filter(Boolean);
-  return selectors.join(', ');
-}
+const trackedWindowSelector = BASE_WINDOW_SELECTORS.join(', ');
+function getTrackedWindowSelector() { return trackedWindowSelector; }
 
 function getTrackedWindowElements() {
   const selector = getTrackedWindowSelector();
@@ -740,6 +693,7 @@ function isTrackableWindow(app) {
   return true;
 }
 
+let windowAttributes;
 function updateTaskbarWindows() {
   const container = document.getElementById('taskbar-windows');
   if (!container) return;
@@ -751,6 +705,12 @@ function updateTaskbarWindows() {
   
   // 추적 대상 윈도우 요소 찾기
   const allWindowElements = getTrackedWindowElements();
+  if (windowAttributes) {
+    windowAttributes.disconnect();
+    for (const el of allWindowElements) windowAttributes.observe(el, {
+      attributeFilter: ['style', 'open', 'hidden', 'class', 'data-window-title']
+    });
+  }
   const windowElements = allWindowElements.filter(el => {
     // 제외 목록 체크
     const elementId = getElementIdentifier(el);
@@ -758,32 +718,48 @@ function updateTaskbarWindows() {
     return true;
   });
   
-  // 새로 열린 윈도우를 windowOrder에만 추가 (z-order는 Foundry·사용자 클릭에 맡김)
-  windowElements.forEach(element => {
-    const id = getElementIdentifier(element);
-    if (id && !windowOrder.includes(id)) {
-      windowOrder.push(id);
+  const elementMap = new Map(windowElements.map(el => [getElementIdentifier(el), el]));
+  const ordered = new Set(windowOrder.filter(id => elementMap.has(id)));
+  for (const id of elementMap.keys()) ordered.add(id);
+  const next = [...ordered];
+  const changed = next.length !== windowOrder.length || next.some((id, i) => windowOrder[i] !== id);
+  windowOrder = next;
+  for (const id of windowOrder) createWindowButtonFromElement(container, elementMap.get(id));
+  syncFrontWindowTab(container, windowElements);
+  if (changed) saveWindowOrder();
+}
+
+// DOM order breaks equal z-index ties, independently of the user's tab order.
+function frontWindow(elements) {
+  let front = null;
+  let highest = -Infinity;
+  let modal = false;
+  for (const el of elements) {
+    windowLayers.set(el, el.style.zIndex);
+    const minimized = el.classList.contains('minimized');
+    windowMinimized.set(el, minimized);
+    if (isWindowHidden(el) || el.hidden || minimized) continue;
+    const isModal = el.tagName === 'DIALOG' && el.matches(':modal');
+    const z = getElementZIndex(el);
+    if (modal && !isModal) continue;
+    if (isModal || z >= highest) {
+      front = el;
+      highest = z;
+      modal = isModal;
     }
-  });
-  
-  // windowOrder에서 닫힌 윈도우 제거
-  const currentIds = windowElements.map(el => getElementIdentifier(el)).filter(id => id);
-  windowOrder = windowOrder.filter(id => currentIds.includes(id));
-  
-  // 순서대로 정렬
-  const elementMap = new Map();
-  windowElements.forEach(el => {
-    const id = getElementIdentifier(el);
-    if (id) elementMap.set(id, el);
-  });
-  const sortedWindows = windowOrder.map(id => elementMap.get(id)).filter(item => item !== undefined && item !== null);
-  
-  // 버튼 생성
-  sortedWindows.forEach(element => {
-    createWindowButtonFromElement(container, element);
-  });
-  
-  saveWindowOrder();
+  }
+  return front;
+}
+
+function syncFrontWindowTab(container = document.getElementById('taskbar-windows'), elements = getTrackedWindowElements()) {
+  if (!container) return;
+  const front = frontWindow(elements);
+  const id = front && getElementIdentifier(front);
+  for (const tab of container.querySelectorAll('.taskbar-window-btn')) {
+    const current = tab.dataset.appId === id;
+    if (current && !tab.hasAttribute('aria-current')) tab.setAttribute('aria-current', 'true');
+    if (!current) tab.removeAttribute('aria-current');
+  }
 }
 
 // DOM element에서 직접 버튼 생성
@@ -797,21 +773,14 @@ function createWindowButtonFromElement(container, element) {
   button.dataset.windowType = 'element';
   button.draggable = true;
   
-  // 숨김 상태 확인 (dialog 요소는 open 속성으로 확인)
-  const isHidden = element.tagName === 'DIALOG' 
-    ? !element.hasAttribute('open')
-    : element.style.display === 'none';
-  if (isHidden) {
-    button.classList.add('minimized');
-  }
-  
-  // 제목 가져오기
-  const name = getElementDisplayName(element, elementId);
+  const hidden = isWindowHidden(element);
+  windowVisibility.set(element, hidden);
+  button.classList.toggle('minimized', hidden);
+  const title = document.createElement('span');
+  title.className = 'window-name';
+  title.textContent = getElementDisplayName(element, elementId);
+  button.appendChild(title);
 
-  button.innerHTML = `
-    <span class="window-name">${name}</span>
-  `;
-  
   // 드래그 이벤트
   setupButtonDrag(button);
   
@@ -819,18 +788,12 @@ function createWindowButtonFromElement(container, element) {
   button.addEventListener('click', (e) => {
     e.preventDefault();
     
-    // dialog 요소는 open 속성으로 숨김 상태 확인
-    const isHidden = element.tagName === 'DIALOG' 
-      ? !element.hasAttribute('open')
-      : element.style.display === 'none';
-    
+    if (!element.isConnected) return;
+    const isHidden = isWindowHidden(element);
     if (isHidden) {
       // 숨김 상태면 보이기
-      if (element.tagName === 'DIALOG') {
-        element.showModal();
-      } else {
-        element.style.display = '';
-      }
+      if (element.tagName === 'DIALOG' && !element.open) return;
+      element.style.display = '';
       bringElementToTop(element);
       updateTaskbarWindows();
       return;
@@ -848,11 +811,7 @@ function createWindowButtonFromElement(container, element) {
     
     if (isOnTop) {
       // 최상단이면 숨기기
-      if (element.tagName === 'DIALOG') {
-        element.close();
-      } else {
-        element.style.display = 'none';
-      }
+      if (!element.matches(':modal')) element.style.display = 'none';
     } else {
       // 최상단이 아니면 최상단으로
       bringElementToTop(element);
@@ -878,6 +837,16 @@ function getElementZIndex(element) {
   return isNaN(z) ? 0 : z;
 }
 
+function isWindowHidden(element) {
+  return element.style.display === 'none' || (element.tagName === 'DIALOG' && !element.open);
+}
+
+// Custom windows own their application state and cleanup.
+function notifyCustomWindow(element, action) {
+  if (!element.hasAttribute('data-lichsoma-taskbar-window')) return true;
+  return element.dispatchEvent(new CustomEvent('lichsoma-taskbar-window', { detail: action, cancelable: true }));
+}
+
 // Element를 최상단으로
 function bringElementToTop(element) {
   if (!element) return;
@@ -888,209 +857,26 @@ function bringElementToTop(element) {
     return;
   }
   
-  // 현재 모든 윈도우 중 최대 z-index 찾기
   let maxZ = 0;
-  
-  // 추적된 윈도우 요소들
-  const allElements = getTrackedWindowElements();
-  allElements.forEach(el => {
-    if (el === element) return;
-    // dialog 요소의 경우 open 속성으로 보이는지 확인
-    if (el.tagName === 'DIALOG') {
-      if (!el.hasAttribute('open')) return;
-    } else {
-      if (el.style.display === 'none') return;
-    }
-    const z = getElementZIndex(el);
-    if (z > maxZ) maxZ = z;
-  });
-  
-  // 다른 애플리케이션 윈도우들도 고려
-  const appWindows = document.querySelectorAll('.application, .window-app, .sidebar-popout, dialog.application, dialog.dialog');
-  appWindows.forEach(el => {
-    if (el === element) return;
-    // dialog 요소의 경우 open 속성으로 보이는지 확인
-    if (el.tagName === 'DIALOG') {
-      if (!el.hasAttribute('open')) return;
-    } else {
-      if (el.style.display === 'none') return;
-    }
-    const z = getElementZIndex(el);
-    if (z > maxZ) maxZ = z;
-  });
-  
-  const currentZIndex = getElementZIndex(element);
-  // 9999 이상은 고정 오버레이 등으로 보고 건드리지 않음
-  if (currentZIndex >= 9999) return;
-  element.style.zIndex = Math.max(maxZ + 1, 100);
+  for (const other of getTrackedWindowElements()) {
+    if (other === element || isWindowHidden(other)) continue;
+    const z = getElementZIndex(other);
+    if (z < 9999) maxZ = Math.max(maxZ, z);
+  }
+  if (getElementZIndex(element) >= 9999) return;
+  element.style.zIndex = Math.min(9998, Math.max(maxZ + 1, 100));
+  notifyCustomWindow(element, 'activate');
 }
 
-// Element가 최상단인지 확인
 function checkIfElementOnTop(element) {
-  if (!element) return false;
-
   const app = findApplicationForElement(element);
-  if (app && typeof app.bringToFront === 'function') {
-    return checkIfOnTop(app);
-  }
-  
-  const currentZIndex = getElementZIndex(element);
-  
-  // 추적된 윈도우 요소들과 비교
-  const allElements = getTrackedWindowElements();
-  for (let otherElement of allElements) {
-    if (otherElement === element) continue;
-    // dialog 요소의 경우 open 속성으로 보이는지 확인
-    if (otherElement.tagName === 'DIALOG') {
-      if (!otherElement.hasAttribute('open')) continue;
-    } else {
-      if (otherElement.style.display === 'none') continue;
-    }
-    
-    const otherZIndex = getElementZIndex(otherElement);
-    if (otherZIndex > currentZIndex) {
-      return false;
-    }
-  }
-  
-  // 다른 애플리케이션 윈도우들과도 비교
-  const appWindows = document.querySelectorAll('.application, .window-app, .sidebar-popout, dialog.application, dialog.dialog');
-  for (let otherElement of appWindows) {
-    if (otherElement === element) continue;
-    // dialog 요소의 경우 open 속성으로 보이는지 확인
-    if (otherElement.tagName === 'DIALOG') {
-      if (!otherElement.hasAttribute('open')) continue;
-    } else {
-      if (otherElement.style.display === 'none') continue;
-    }
-    
-    const otherZIndex = getElementZIndex(otherElement);
-    if (otherZIndex > currentZIndex) {
-      return false;
-    }
-  }
-  
-  return true;
-}
-
-function createWindowButton(container, app) {
-  if (!app) return;
-  
-  const button = document.createElement('button');
-  button.className = 'taskbar-window-btn';
-  button.dataset.appId = app.appId || app.id;
-  button.dataset.windowType = 'app';
-  button.draggable = true;
-  
-  // element 가져오기
-  const element = getAppElement(app);
-  
-  // 숨김 상태 확인
-  const isHidden = element && element.style.display === 'none';
-  if (isHidden) {
-    button.classList.add('minimized');
-  }
-  
-  // 이름 표시
-  const name = app.title || 'Unknown';
-  
-  button.innerHTML = `
-    <span class="window-name">${name}</span>
-  `;
-  
-  // 드래그 이벤트
-  setupButtonDrag(button);
-  
-  // 클릭: 최상단 여부에 따라 동작
-  button.addEventListener('click', (e) => {
-    e.preventDefault();
-    
-    const isHidden = element && element.style.display === 'none';
-    
-    if (isHidden) {
-      showOrBringToTop(app);
-      return;
-    }
-    
-    const isOnTop = checkIfOnTop(app);
-    
-    if (isOnTop) {
-      hideWindow(app);
-    } else {
-      showOrBringToTop(app);
-    }
+  if (app && typeof app.bringToFront === 'function' && !checkIfOnTop(app)) return false;
+  const current = getElementZIndex(element);
+  return !getTrackedWindowElements().some(other => {
+    if (other === element || isWindowHidden(other)) return false;
+    const z = getElementZIndex(other);
+    return z < 9999 && z > current;
   });
-  
-  container.appendChild(button);
-}
-
-function createPopoutButton(container, element) {
-  const elementId = getElementIdentifier(element);
-  if (!elementId) return;
-  
-  // 이미 같은 ID의 버튼이 있는지 확인
-  if (container.querySelector(`[data-popout-id="${elementId}"]`)) {
-    return;
-  }
-  
-  const button = document.createElement('button');
-  button.className = 'taskbar-window-btn';
-  button.dataset.popoutId = elementId;
-  button.dataset.appId = elementId;
-  button.dataset.windowType = 'popout';
-  button.draggable = true;
-  
-  // 숨김 상태 확인
-  const isHidden = element.style.display === 'none';
-  if (isHidden) {
-    button.classList.add('minimized');
-  }
-  
-  // 제목 가져오기
-  const name = getElementDisplayName(element, elementId);
-
-  button.innerHTML = `
-    <span class="window-name">${name}</span>
-  `;
-  
-  // 드래그 이벤트
-  setupButtonDrag(button);
-  
-  // 클릭 이벤트
-  button.addEventListener('click', (e) => {
-    e.preventDefault();
-    
-    const isHidden = element.style.display === 'none';
-    
-    if (isHidden) {
-      // 숨김 상태면 보이기
-      element.style.display = '';
-      bringPopoutToTop(element);
-    } else {
-      // 보이는 상태: 최상단 여부 확인
-      const isOnTop = checkIfPopoutOnTop(element);
-      
-      if (isOnTop) {
-        // 최상단이면 숨기기
-        element.style.display = 'none';
-      } else {
-        // 최상단이 아니면 최상단으로
-        bringPopoutToTop(element);
-      }
-    }
-    
-    updateTaskbarWindows();
-  });
-  
-  container.appendChild(button);
-}
-
-function checkIfPopoutOnTop(element) {
-  return checkIfElementOnTop(element);
-}
-
-function bringPopoutToTop(element) {
-  bringElementToTop(element);
 }
 
 function checkIfOnTop(app) {
@@ -1124,39 +910,6 @@ function checkIfOnTop(app) {
   return true; // 최상단
 }
 
-function showOrBringToTop(app) {
-  if (!app || !app.rendered) return;
-  
-  const element = getAppElement(app);
-  if (!element) return;
-  
-  const isHidden = element.style.display === 'none';
-  
-  if (isHidden) {
-    // 숨김 상태면 보이기
-    element.style.display = '';
-  }
-  
-  // 항상 최상단으로
-  app.bringToTop();
-  
-  // 즉시 업데이트
-  updateTaskbarWindows();
-}
-
-function hideWindow(app) {
-  if (!app || !app.rendered) return;
-  
-  const element = getAppElement(app);
-  if (!element) return;
-  
-  // 숨기기
-  element.style.display = 'none';
-  
-  // 즉시 업데이트
-  updateTaskbarWindows();
-}
-
 function isTaskbarCalendarDateEnabled() {
   if (!game.modules.get('lichsoma-daily-calendar')?.active) return false;
   try {
@@ -1166,7 +919,9 @@ function isTaskbarCalendarDateEnabled() {
   }
 }
 
+let statsObserver;
 function updatePerformanceStats() {
+  statsObserver?.disconnect();
   const perfWrap = document.getElementById('taskbar-stats-perf');
   const dateWrap = document.getElementById('taskbar-stats-datetime');
 
@@ -1180,20 +935,21 @@ function updatePerformanceStats() {
   if (perfWrap) perfWrap.style.display = '';
   if (dateWrap) dateWrap.style.display = 'none';
 
-  // DOM에서 직접 지연 시간과 FPS 가져오기
-  const latencyElement = document.querySelector('#latency .average');
-  const fpsElement = document.querySelector('#fps .average');
-
-  const taskbarLatency = document.getElementById('taskbar-latency');
-  const taskbarFps = document.getElementById('taskbar-fps');
-
-  if (taskbarLatency && latencyElement) {
-    taskbarLatency.textContent = latencyElement.textContent;
+  const mirror = () => {
+    for (const id of ['latency', 'fps']) {
+      const value = document.querySelector('#' + id + ' .average')?.textContent;
+      const dest = document.getElementById('taskbar-' + id);
+      if (dest && value != null && dest.textContent !== value) dest.textContent = value;
+    }
+  };
+  statsObserver ??= new MutationObserver(mirror);
+  statsObserver.fps = document.getElementById('fps');
+  statsObserver.latency = document.getElementById('latency');
+  for (const node of [statsObserver.fps, statsObserver.latency]) {
+    if (!node) continue;
+    statsObserver.observe(node, { childList:true, characterData:true, subtree:true });
   }
-
-  if (taskbarFps && fpsElement) {
-    taskbarFps.textContent = fpsElement.textContent;
-  }
+  mirror();
 }
 
 Hooks.on('lichsomaDailyCalendarRefreshTaskbarStats', () => {
@@ -1215,7 +971,21 @@ function updateTaskbarDateTime() {
     return;
   }
   const sourceId = 'lichsoma-daily-calendar';
+  const calendarApi = game.modules.get(sourceId)?.api;
+  if (typeof calendarApi?.getLiveClock === 'function') {
+    const clock = calendarApi.getLiveClock();
+    if (!clock) return;
+    const dateText = clock.date?.replaceAll('-', '/') ?? '----/--/--';
+    const hours = Math.floor(clock.minute / 60);
+    const timeText = `${pad2ForTaskbar(hours % 12 || 12)}:${pad2ForTaskbar(clock.minute % 60)} ${hours < 12 ? 'AM' : 'PM'}`;
+    const dateTitle = [dateText, clock.weekday].filter(Boolean).join(' ');
+    if (dateEl.textContent !== dateText) dateEl.textContent = dateText;
+    if (timeEl.textContent !== timeText) timeEl.textContent = timeText;
+    if (dateEl.parentElement.title !== dateTitle) dateEl.parentElement.title = dateTitle;
+    return;
+  }
 
+  // Legacy Daily Calendar builds only expose the day counter and three periods.
   const baseStr = game.settings.get(sourceId, 'baseCalendarDate');
   const day = Math.max(1, Number(game.settings.get(sourceId, 'currentDay')) || 1);
   const timeOfDay = game.settings.get(sourceId, 'timeOfDay') || 'morning';
@@ -1232,7 +1002,8 @@ function updateTaskbarDateTime() {
           : '';
 
   dateEl.textContent = dateStr;
-  timeEl.textContent = `${weekday}${weekday ? ' ' : ''}${timeLabel}`.trim();
+  timeEl.textContent = timeLabel;
+  dateEl.parentElement.title = [dateStr, weekday].filter(Boolean).join(' ');
 }
 
 function parseBaseDateForTaskbar(value) {
@@ -1326,13 +1097,7 @@ function checkAnyWindowVisible() {
   for (let element of allWindowElements) {
     const elementId = getElementIdentifier(element);
     if (elementId && excludeIds.includes(elementId)) continue;
-    // dialog 요소의 경우 open 속성으로 보이는지 확인
-    if (element.tagName === 'DIALOG') {
-      if (element.hasAttribute('open')) {
-        return true;
-      }
-      continue;
-    }
+    if (element.tagName === 'DIALOG' && !element.open) continue;
     if (element.style.display !== 'none') {
       return true; // 하나라도 보이면 true
     }
@@ -1353,13 +1118,7 @@ function hideAllWindows() {
     const elementId = getElementIdentifier(element);
     if (elementId && excludeIds.includes(elementId)) return;
     
-    // dialog 요소의 경우 close() 메서드로 닫기
-    if (element.tagName === 'DIALOG' && element.hasAttribute('open')) {
-      element.close();
-      hiddenCount++;
-      return;
-    }
-    
+    if (element.matches(':modal, dialog:not([open])')) return;
     if (element.style.display !== 'none') {
       element.style.display = 'none';
       hiddenCount++;
@@ -1381,13 +1140,7 @@ function showAllWindows() {
     const elementId = getElementIdentifier(element);
     if (elementId && excludeIds.includes(elementId)) return;
     
-    // dialog 요소의 경우 showModal() 또는 show() 메서드로 열기
-    if (element.tagName === 'DIALOG' && !element.hasAttribute('open')) {
-      element.showModal();
-      shownCount++;
-      return;
-    }
-    
+    if (element.matches(':modal, dialog:not([open])')) return;
     if (element.style.display === 'none') {
       element.style.display = '';
       shownCount++;
@@ -1423,6 +1176,7 @@ function closeAllWindows() {
     yes: {
       callback: () => {
         windowElements.forEach(element => {
+          if (!element.isConnected || !notifyCustomWindow(element, 'close')) return;
           const closeBtn = element.querySelector('.header-control[data-action="close"]');
           if (closeBtn) closeBtn.click();
         });
@@ -1525,11 +1279,14 @@ function createPlayerListPanel() {
     updatePlayerList();
   });
   
-  updatePlayerList();
-  
-  // 유저 상태 변경 시 업데이트
-  Hooks.on('userConnected', () => updatePlayerList());
-  Hooks.on('updateUser', () => updatePlayerList());
+  // Opening the panel always reads the latest roster.
+  const refreshVisibleRoster = () => {
+    const panel = document.getElementById('taskbar-player-list-panel');
+    if (panel && !panel.classList.contains('hidden')) updatePlayerList();
+  };
+  for (const event of ['userConnected','createUser','deleteUser','updateUser']) {
+    Hooks.on(event, refreshVisibleRoster);
+  }
 }
 
 function togglePlayerList(playersBtn) {
@@ -2007,12 +1764,7 @@ function replaceHeaderDoubleClick(app, html) {
     // 테스크바에 최소화
     const appElement = getAppElement(app);
     if (appElement) {
-      // dialog 요소인 경우
-      if (appElement.tagName === 'DIALOG') {
-        appElement.close();
-      } else {
-        appElement.style.display = 'none';
-      }
+      if (!appElement.matches(':modal')) appElement.style.display = 'none';
       updateTaskbarWindows();
     }
     

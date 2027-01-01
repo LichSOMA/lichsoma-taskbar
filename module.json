@@ -2,17 +2,18 @@
   "id": "lichsoma-taskbar",
   "title": "LichSOMA's Taskbar",
   "description": "A taskbar module for Foundry VTT",
-  "version": "3.0.2",
+  "version": "3.1.0",
   "compatibility": {
     "minimum": "13",
     "verified": "14"
   },
   "authors": [
     {
-      "name": "LichSoma"
+      "name": "LichSOMA"
     }
   ],
   "esmodules": [
+    "lichsoma-image-quality.mjs",
     "scripts/lichsoma-taskbar-compat.js",
     "scripts/lichsoma-taskbar-api.js",
     "scripts/lichsoma-taskbar-settings.js",
@@ -20,7 +21,6 @@
     "scripts/lichsoma-taskbar-tagger.js",
     "scripts/lichsoma-taskbar-hotbar.js",
     "scripts/lichsoma-taskbar-screen.js",
-    "scripts/lichsoma-taskbar-quest-list.js",
     "scripts/lichsoma-taskbar-filepicker-preview.js",
     "scripts/lichsoma-taskbar.js"
   ],
@@ -29,7 +29,6 @@
     "styles/lichsoma-taskbar-tagger.css",
     "styles/lichsoma-taskbar-system-menu.css",
     "styles/lichsoma-taskbar-screen.css",
-    "styles/lichsoma-taskbar-quest-list.css",
     "styles/lichsoma-taskbar-filepicker-preview.css",
     "styles/lichsoma-taskbar-theme.css",
     "styles/lichsoma-taskbar-filepicker-theme.css",
@@ -45,12 +44,17 @@
       "lang": "en",
       "name": "English",
       "path": "lang/en.json"
+    },
+    {
+      "lang": "ja",
+      "name": "日本語",
+      "path": "lang/ja.json"
     }
   ],
   "socket": true,
   "url": "https://github.com/LichSOMA/lichsoma-taskbar",
   "manifest": "https://github.com/LichSOMA/lichsoma-taskbar/releases/latest/download/module.json",
-  "download": "https://github.com/LichSOMA/lichsoma-taskbar/releases/download/3.0.2/lichsoma-taskbar.zip",
-  "license": "https://github.com/LichSOMA/lichsoma-taskbar/blob/main/LICENSE.md",
-  "readme": "https://github.com/LichSOMA/lichsoma-taskbar/blob/main/README.md"
+  "license": "LICENSE.md",
+  "readme": "README.md",
+  "download": "https://github.com/LichSOMA/lichsoma-taskbar/releases/download/3.1.0/lichsoma-taskbar.zip"
 }

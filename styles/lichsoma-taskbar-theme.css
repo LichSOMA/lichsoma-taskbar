@@ -1,49 +1,68 @@
-/* Opt-in skins. Simple Dark retains the original CSS and custom background.
+/* !important 유지 사유 — 숨김·비활성 등 조건부 UI 상태 유지 / 여러 규칙을 함께 낮추면 FVTT에서 계산값 변화 / 별도 렌더링에서 우선순위 충돌 / FVTT에서 단독 해제 시 계산값 변화 / 테마 전환 시 구성 요소에 지정된 지역 변수보다 우선 */
+@import url("../lichsoma-theme-tokens.css");
+@import url("../fonts/astral/astral.css");
+@import url("./lichsoma-taskbar-hotbar-theme.css");
+@font-face {font-family:LTBMona;src:url("../fonts/Mona12.woff2") format("woff2");font-display:swap;}
+
+/* Opt-in palettes. Preserve custom taskbar backgrounds.
  * Scope to Taskbar surfaces; never recolor other modules or canvas content. */
+body[data-taskbar-theme="simple-dark"] {
+  --ltb-bg: var(--taskbar-color, #090810);
+  --ltb-control: #25232e;
+  --ltb-text: var(--ls-p-dark-ink, #e8e5df);
+  --ltb-muted: var(--ls-p-dark-muted, #b4acaa);
+  --ltb-border: #524a57;
+  --ltb-hover: #40393c;
+  --ltb-active: #483b36;
+  --ltb-accent: var(--ls-p-dark-accent, #d7b78b);
+  --ltb-success: #a3dfc3;
+  --ltb-danger: #ff968d;
+}
+body[data-taskbar-theme="simple-dark"] #lichsoma-taskbar { color: var(--ltb-text); }
 body[data-taskbar-theme="simple-light"] {
-  --ltb-bg: var(--taskbar-color, #cdd1d6);
-  --ltb-control: #d9dce1;
-  --ltb-text: #262a32;
-  --ltb-muted: #505967;
-  --ltb-border: #929ba8;
-  --ltb-hover: #c3c9d2;
-  --ltb-active: #b5becb;
-  --ltb-accent: #285a91;
-  --ltb-success: #20613d;
-  --ltb-danger: #9f2525;
+  --ltb-bg: var(--taskbar-color, #c6ced9);
+  --ltb-control: #e8edf4;
+  --ltb-text: var(--ls-p-light-ink, #222b39);
+  --ltb-muted: #435365;
+  --ltb-border: var(--ls-p-light-line, #9bafc4);
+  --ltb-hover: #ccd6e2;
+  --ltb-active: #cedfef;
+  --ltb-accent: var(--ls-p-light-accent, #2d537c);
+  --ltb-success: #21694f;
+  --ltb-danger: #9f3041;
   --ltb-font: var(--font-primary, Arial, sans-serif);
 }
 body[data-taskbar-theme="simple-light"] #taskbar-screen-panel {
   --taskbar-screen-grid-color: rgba(80, 89, 103, 0.22);
   --taskbar-screen-grid-emphasis-color: rgba(80, 89, 103, 0.38);
 }
-body[data-taskbar-theme="retro-terminal"] {
-  --ltb-bg: var(--taskbar-color, #050908);
-  --ltb-control: #0d1b15;
-  --ltb-text: #8fffc7;
-  --ltb-muted: #6cb99a;
-  --ltb-border: rgba(143, 255, 199, 0.3);
-  --ltb-hover: #244b3a;
-  --ltb-active: #17382b;
-  --ltb-accent: #baffdd;
-  --ltb-success: #8fffc7;
-  --ltb-danger: #ff8585;
-  --ltb-font: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+body[data-taskbar-theme="terminal-green"] {
+  --ltb-bg: var(--taskbar-color, #030806);
+  --ltb-control: #132c20;
+  --ltb-text: var(--ls-p-green-ink, #8fffc7);
+  --ltb-muted: var(--ls-p-green-muted, #7cc6a4);
+  --ltb-border: var(--ls-p-green-line, #386c50);
+  --ltb-hover: #2c4c3c;
+  --ltb-active: #1a4932;
+  --ltb-accent: var(--ls-p-green-accent, #baffdd);
+  --ltb-success: var(--ls-p-green-ink, #8fffc7);
+  --ltb-danger: #ffa194;
+  --ltb-font: LTBMona, LSSHan, monospace;
 }
 body[data-taskbar-theme="terminal-red"] {
-  --ltb-bg: var(--taskbar-color, #0b0505);
-  --ltb-control: #210e0e;
-  --ltb-text: #ff9b9b;
-  --ltb-muted: #c57878;
-  --ltb-border: rgba(255, 155, 155, 0.3);
-  --ltb-hover: #512525;
-  --ltb-active: #3b1919;
-  --ltb-accent: #ffd0d0;
-  --ltb-success: #ff9b9b;
-  --ltb-danger: #ff8585;
-  --ltb-font: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  --ltb-bg: var(--taskbar-color, #080304);
+  --ltb-control: #311419;
+  --ltb-text: var(--ls-p-red-ink, #ff9b9b);
+  --ltb-muted: var(--ls-p-red-muted, #e38f93);
+  --ltb-border: var(--ls-p-red-line, #763b40);
+  --ltb-hover: #503034;
+  --ltb-active: #582025;
+  --ltb-accent: var(--ls-p-red-accent, #ffd0d0);
+  --ltb-success: #ffa5a4;
+  --ltb-danger: #ffd082;
+  --ltb-font: LTBMona, LSSHan, monospace;
 }
-body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="retro-terminal"], [data-taskbar-theme="terminal-red"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-quest-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) {
+body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="detective"], [data-taskbar-theme="neon"], [data-taskbar-theme="gothic-horror"], [data-taskbar-theme="fantasy"], [data-taskbar-theme="terminal-green"], [data-taskbar-theme="terminal-red"], [data-taskbar-theme="orbital"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) {
   color: var(--ltb-text);
   font-family: var(--ltb-font);
   --font-body: var(--ltb-font);
@@ -67,79 +86,448 @@ body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="retro-terminal
   --checkbox-checkmark-color: var(--ltb-bg);
   scrollbar-color: var(--ltb-muted) transparent;
 }
-body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="retro-terminal"], [data-taskbar-theme="terminal-red"]) :is(#taskbar-system-menu-panel, #taskbar-player-list-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) {
+body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="detective"], [data-taskbar-theme="neon"], [data-taskbar-theme="gothic-horror"], [data-taskbar-theme="fantasy"], [data-taskbar-theme="terminal-green"], [data-taskbar-theme="terminal-red"], [data-taskbar-theme="orbital"]) :is(#taskbar-system-menu-panel, #taskbar-player-list-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) {
   background: var(--ltb-bg);
   border-color: var(--ltb-border);
 }
-body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="retro-terminal"], [data-taskbar-theme="terminal-red"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-quest-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) :is(.window-header, .window-content) {
+body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="detective"], [data-taskbar-theme="neon"], [data-taskbar-theme="gothic-horror"], [data-taskbar-theme="fantasy"], [data-taskbar-theme="terminal-green"], [data-taskbar-theme="terminal-red"], [data-taskbar-theme="orbital"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) :is(.window-header, .window-content) {
   background: var(--ltb-bg);
   color: var(--ltb-text);
   border-color: var(--ltb-border);
 }
-body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="retro-terminal"], [data-taskbar-theme="terminal-red"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-quest-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) :is(.taskbar-icon-btn, .taskbar-show-hotbar-btn, .taskbar-window-btn, .taskbar-datetime-line, .stat-value, .player-name, .player-list-title, .system-menu-btn, .system-menu-favorite-item, .system-menu-search-item, .system-menu-filter-btn, .screen-title, .screen-item-name, .screen-item-header, .screen-item-controls button, .quest-item-title, .quest-list-title, .tags-dialog-title, .tags-dialog-add-btn, .tags-dialog .tag-input) {
+body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="detective"], [data-taskbar-theme="neon"], [data-taskbar-theme="gothic-horror"], [data-taskbar-theme="fantasy"], [data-taskbar-theme="terminal-green"], [data-taskbar-theme="terminal-red"], [data-taskbar-theme="orbital"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) :is(.taskbar-icon-btn, .taskbar-show-hotbar-btn, .taskbar-window-btn, .taskbar-datetime-line, .stat-value, .player-name, .player-list-title, .system-menu-btn, .system-menu-favorite-item, .system-menu-search-item, .system-menu-filter-btn, .screen-title, .screen-item-name, .screen-item-header, .screen-item-controls button, .tags-dialog-title, .tags-dialog-add-btn, .tags-dialog .tag-input) {
   color: var(--ltb-text);
 }
-body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="retro-terminal"], [data-taskbar-theme="terminal-red"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-quest-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) :is(.stat-label, .system-menu-favorites-title, .system-menu-no-results, .player-list-title span, .toggle-offline-btn, .quest-empty-message, .quest-toggle-icon, .quest-item-count, .quest-item-controls button, .quest-add-btn, .quest-reset-btn, .screen-item-remove-btn, .screen-clear-btn, .screen-grid-toggle-btn, .screen-config-btn, .tags-dialog .tag-remove-btn, .hint) {
+body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="detective"], [data-taskbar-theme="neon"], [data-taskbar-theme="gothic-horror"], [data-taskbar-theme="fantasy"], [data-taskbar-theme="terminal-green"], [data-taskbar-theme="terminal-red"], [data-taskbar-theme="orbital"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) :is(.stat-label, .system-menu-favorites-title, .system-menu-no-results, .player-list-title span, .toggle-offline-btn, .screen-item-remove-btn, .screen-clear-btn, .screen-grid-toggle-btn, .screen-config-btn, .tags-dialog .tag-remove-btn, .hint) {
   color: var(--ltb-muted);
 }
-body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="retro-terminal"], [data-taskbar-theme="terminal-red"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-quest-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) :is(input, select, textarea, .tag-input) {
+body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="detective"], [data-taskbar-theme="neon"], [data-taskbar-theme="gothic-horror"], [data-taskbar-theme="fantasy"], [data-taskbar-theme="terminal-green"], [data-taskbar-theme="terminal-red"], [data-taskbar-theme="orbital"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) :is(input, select, textarea, .tag-input) {
   background: var(--ltb-control);
   color: var(--ltb-text);
   border-color: var(--ltb-border);
 }
-body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="retro-terminal"], [data-taskbar-theme="terminal-red"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-quest-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) :is(button:not(.icon, .fa-solid, .fas), input, select, textarea, .taskbar-window-btn) { font-family: inherit; }
-body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="retro-terminal"], [data-taskbar-theme="terminal-red"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-quest-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) :is(.taskbar-window-btn, .taskbar-scroll-btn, .system-menu-filter-btn, .screen-item-card) {
+body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="detective"], [data-taskbar-theme="neon"], [data-taskbar-theme="gothic-horror"], [data-taskbar-theme="fantasy"], [data-taskbar-theme="terminal-green"], [data-taskbar-theme="terminal-red"], [data-taskbar-theme="orbital"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) :is(button:not(.icon, .fa-solid, .fas), input, select, textarea, .taskbar-window-btn) { font-family: inherit; }
+body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="detective"], [data-taskbar-theme="neon"], [data-taskbar-theme="gothic-horror"], [data-taskbar-theme="fantasy"], [data-taskbar-theme="terminal-green"], [data-taskbar-theme="terminal-red"], [data-taskbar-theme="orbital"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) :is(.taskbar-window-btn, .taskbar-scroll-btn, .system-menu-filter-btn, .screen-item-card) {
   background: var(--ltb-control);
   color: var(--ltb-text);
   border-color: var(--ltb-border);
 }
-body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="retro-terminal"], [data-taskbar-theme="terminal-red"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-quest-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) :is(.taskbar-icon-btn, .taskbar-show-hotbar-btn, .toggle-offline-btn, .quest-add-btn, .quest-edit-btn, .quest-item-title, .screen-grid-toggle-btn, .screen-config-btn, .tags-dialog-add-btn):is(:hover, :focus-visible, .active) { color: var(--ltb-accent); }
-body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="retro-terminal"], [data-taskbar-theme="terminal-red"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-quest-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) :is(.taskbar-window-btn, .taskbar-scroll-btn, .system-menu-btn, .system-menu-favorite-item, .system-menu-search-item, .system-menu-filter-btn, .player-list-item, .context-item):is(:hover, :focus-visible) {
+body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="detective"], [data-taskbar-theme="neon"], [data-taskbar-theme="gothic-horror"], [data-taskbar-theme="fantasy"], [data-taskbar-theme="terminal-green"], [data-taskbar-theme="terminal-red"], [data-taskbar-theme="orbital"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) :is(.taskbar-icon-btn, .taskbar-show-hotbar-btn, .toggle-offline-btn, .screen-grid-toggle-btn, .screen-config-btn, .tags-dialog-add-btn):is(:hover, :focus-visible, .active) { color: var(--ltb-accent); }
+body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="detective"], [data-taskbar-theme="neon"], [data-taskbar-theme="gothic-horror"], [data-taskbar-theme="fantasy"], [data-taskbar-theme="terminal-green"], [data-taskbar-theme="terminal-red"], [data-taskbar-theme="orbital"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) :is(.taskbar-window-btn, .taskbar-scroll-btn, .system-menu-btn, .system-menu-favorite-item, .system-menu-search-item, .system-menu-filter-btn, .player-list-item, .context-item):is(:hover, :focus-visible) {
   background: var(--ltb-hover);
   color: var(--ltb-accent);
   border-color: var(--ltb-accent);
 }
-body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="retro-terminal"], [data-taskbar-theme="terminal-red"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-quest-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) :is(.taskbar-window-btn, .system-menu-filter-btn):is(.active, [aria-pressed="true"]) {
+body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="detective"], [data-taskbar-theme="neon"], [data-taskbar-theme="gothic-horror"], [data-taskbar-theme="fantasy"], [data-taskbar-theme="terminal-green"], [data-taskbar-theme="terminal-red"], [data-taskbar-theme="orbital"]) #lichsoma-taskbar .taskbar-window-btn[aria-current="true"]:not(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--ltb-hover) 75%, var(--ltb-control));
+  border-color: color-mix(in srgb, var(--ltb-accent) 55%, var(--ltb-border));
+  color: var(--ltb-text);
+}
+body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="detective"], [data-taskbar-theme="neon"], [data-taskbar-theme="gothic-horror"], [data-taskbar-theme="fantasy"], [data-taskbar-theme="terminal-green"], [data-taskbar-theme="terminal-red"], [data-taskbar-theme="orbital"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) :is(.taskbar-window-btn, .system-menu-filter-btn):is(.active, [aria-pressed="true"]) {
   background: var(--ltb-active);
   color: var(--ltb-accent);
   border-color: var(--ltb-accent);
 }
-body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="retro-terminal"], [data-taskbar-theme="terminal-red"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-quest-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) :is(.player-list-header, .system-menu-content, .system-menu-favorites, .system-menu-favorites-title, .screen-header, .quest-list-header, .quest-item, .quest-item-header, .screen-item-header) { border-color: var(--ltb-border); }
-body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="retro-terminal"], [data-taskbar-theme="terminal-red"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-quest-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) :is(.screen-header, .screen-item-header) { background: var(--ltb-control); }
-body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="retro-terminal"], [data-taskbar-theme="terminal-red"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-quest-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) .player-list-item.gm .player-name { color: var(--ltb-accent); }
-body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="retro-terminal"], [data-taskbar-theme="terminal-red"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-quest-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) :is(.quest-delete-btn, .quest-reset-btn, .tags-dialog .tag-remove-btn, .screen-clear-btn, .screen-item-remove-btn):hover { color: var(--ltb-danger); }
+body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="detective"], [data-taskbar-theme="neon"], [data-taskbar-theme="gothic-horror"], [data-taskbar-theme="fantasy"], [data-taskbar-theme="terminal-green"], [data-taskbar-theme="terminal-red"], [data-taskbar-theme="orbital"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) :is(.player-list-header, .system-menu-content, .system-menu-favorites, .system-menu-favorites-title, .screen-header, .screen-item-header) { border-color: var(--ltb-border); }
+body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="detective"], [data-taskbar-theme="neon"], [data-taskbar-theme="gothic-horror"], [data-taskbar-theme="fantasy"], [data-taskbar-theme="terminal-green"], [data-taskbar-theme="terminal-red"], [data-taskbar-theme="orbital"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) :is(.screen-header, .screen-item-header) { background: var(--ltb-control); }
+body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="detective"], [data-taskbar-theme="neon"], [data-taskbar-theme="gothic-horror"], [data-taskbar-theme="fantasy"], [data-taskbar-theme="terminal-green"], [data-taskbar-theme="terminal-red"], [data-taskbar-theme="orbital"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) .player-list-item.gm .player-name { color: var(--ltb-accent); }
+body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="detective"], [data-taskbar-theme="neon"], [data-taskbar-theme="gothic-horror"], [data-taskbar-theme="fantasy"], [data-taskbar-theme="terminal-green"], [data-taskbar-theme="terminal-red"], [data-taskbar-theme="orbital"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) :is(.tags-dialog .tag-remove-btn, .screen-clear-btn, .screen-item-remove-btn):hover { color: var(--ltb-danger); }
 /* Transparent screen shell and user-selected tab colors are preserved. */
-body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="retro-terminal"], [data-taskbar-theme="terminal-red"]) #taskbar-quest-list-panel {
-  background: color-mix(in srgb, var(--ltb-bg) 85%, transparent);
-}
-body[data-taskbar-theme="simple-light"] #taskbar-quest-list-panel,
-body[data-taskbar-theme="simple-light"] #taskbar-quest-list-panel * { text-shadow: none; }
 body[data-taskbar-theme="simple-light"] #lichsoma-taskbar { color-scheme: light; }
-body:is([data-taskbar-theme="retro-terminal"], [data-taskbar-theme="terminal-red"]) #lichsoma-taskbar { color-scheme: dark; }
+body:is([data-taskbar-theme="terminal-green"], [data-taskbar-theme="terminal-red"], [data-taskbar-theme="orbital"]) #lichsoma-taskbar { color-scheme: dark; }
 body[data-taskbar-theme="simple-light"] #lichsoma-taskbar .taskbar-logo { filter: brightness(0); }
-body[data-taskbar-theme="simple-light"] #lichsoma-taskbar .taskbar-logo:is(:hover, .active) { filter: brightness(0) saturate(100%) invert(30%) sepia(35%) saturate(1200%) hue-rotate(175deg); }
-body[data-taskbar-theme="retro-terminal"] #lichsoma-taskbar .taskbar-logo { filter: brightness(0) saturate(100%) invert(94%) sepia(27%) saturate(922%) hue-rotate(78deg); }
-body[data-taskbar-theme="retro-terminal"] #lichsoma-taskbar .taskbar-logo:is(:hover, .active) { filter: brightness(0) saturate(100%) invert(94%) sepia(27%) saturate(500%) hue-rotate(78deg) brightness(1.15); }
+
+body[data-taskbar-theme="terminal-green"] #lichsoma-taskbar .taskbar-logo { filter: brightness(0) saturate(100%) invert(94%) sepia(27%) saturate(922%) hue-rotate(78deg); }
+
 body[data-taskbar-theme="terminal-red"] #lichsoma-taskbar .taskbar-logo { filter: brightness(0) saturate(100%) invert(76%) sepia(28%) saturate(1223%) hue-rotate(309deg) brightness(104%) contrast(101%); }
-body[data-taskbar-theme="terminal-red"] #lichsoma-taskbar .taskbar-logo:is(:hover, .active) { filter: brightness(0) saturate(100%) invert(91%) sepia(16%) saturate(708%) hue-rotate(305deg) brightness(104%) contrast(101%); }
-body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="retro-terminal"], [data-taskbar-theme="terminal-red"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-quest-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) :is(.system-menu-search-item .item-name, .system-menu-search-item i, .system-menu-search-item .item-type) { color: var(--ltb-text); }
-body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="retro-terminal"], [data-taskbar-theme="terminal-red"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-quest-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) .system-menu-search-item .item-type { background: var(--ltb-control); }
-body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="retro-terminal"], [data-taskbar-theme="terminal-red"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-quest-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) .system-menu-search-item .favorite-toggle { color: var(--ltb-muted); }
-body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="retro-terminal"], [data-taskbar-theme="terminal-red"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-quest-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) .system-menu-search-item .favorite-toggle:is(:hover, .active) { color: var(--ltb-accent); }
-body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="retro-terminal"], [data-taskbar-theme="terminal-red"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-quest-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) .screen-item-name:not(.no-hover):hover { color: var(--ltb-accent); }
-body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="retro-terminal"], [data-taskbar-theme="terminal-red"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-quest-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) .taskbar-show-desktop { background: var(--ltb-control); border-color: var(--ltb-border); }
-body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="retro-terminal"], [data-taskbar-theme="terminal-red"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-quest-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) .taskbar-show-desktop:hover { background: var(--ltb-hover); }
+
+body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="detective"], [data-taskbar-theme="neon"], [data-taskbar-theme="gothic-horror"], [data-taskbar-theme="fantasy"], [data-taskbar-theme="terminal-green"], [data-taskbar-theme="terminal-red"], [data-taskbar-theme="orbital"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) :is(.system-menu-search-item .item-name, .system-menu-search-item i, .system-menu-search-item .item-type) { color: var(--ltb-text); }
+body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="detective"], [data-taskbar-theme="neon"], [data-taskbar-theme="gothic-horror"], [data-taskbar-theme="fantasy"], [data-taskbar-theme="terminal-green"], [data-taskbar-theme="terminal-red"], [data-taskbar-theme="orbital"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) .system-menu-search-item .item-type { background: var(--ltb-control); }
+body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="detective"], [data-taskbar-theme="neon"], [data-taskbar-theme="gothic-horror"], [data-taskbar-theme="fantasy"], [data-taskbar-theme="terminal-green"], [data-taskbar-theme="terminal-red"], [data-taskbar-theme="orbital"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) .system-menu-search-item .favorite-toggle { color: var(--ltb-muted); }
+body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="detective"], [data-taskbar-theme="neon"], [data-taskbar-theme="gothic-horror"], [data-taskbar-theme="fantasy"], [data-taskbar-theme="terminal-green"], [data-taskbar-theme="terminal-red"], [data-taskbar-theme="orbital"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) .system-menu-search-item .favorite-toggle:is(:hover, .active) { color: var(--ltb-accent); }
+body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="detective"], [data-taskbar-theme="neon"], [data-taskbar-theme="gothic-horror"], [data-taskbar-theme="fantasy"], [data-taskbar-theme="terminal-green"], [data-taskbar-theme="terminal-red"], [data-taskbar-theme="orbital"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) .screen-item-name:not(.no-hover):hover { color: var(--ltb-accent); }
+body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="detective"], [data-taskbar-theme="neon"], [data-taskbar-theme="gothic-horror"], [data-taskbar-theme="fantasy"], [data-taskbar-theme="terminal-green"], [data-taskbar-theme="terminal-red"], [data-taskbar-theme="orbital"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) .taskbar-show-desktop { background: var(--ltb-control); border-color: var(--ltb-border); }
+body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="detective"], [data-taskbar-theme="neon"], [data-taskbar-theme="gothic-horror"], [data-taskbar-theme="fantasy"], [data-taskbar-theme="terminal-green"], [data-taskbar-theme="terminal-red"], [data-taskbar-theme="orbital"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) .taskbar-show-desktop:hover { background: var(--ltb-hover); }
 
 /* Dedicated dialog buttons also need local colors when another module themes
  * all Foundry applications. Preserve the transparent tag utility buttons. */
-body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="retro-terminal"], [data-taskbar-theme="terminal-red"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-quest-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) :is(.window-content button, .dialog-buttons button):not(.tags-dialog-add-btn, .tag-remove-btn) {
+body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="detective"], [data-taskbar-theme="neon"], [data-taskbar-theme="gothic-horror"], [data-taskbar-theme="fantasy"], [data-taskbar-theme="terminal-green"], [data-taskbar-theme="terminal-red"], [data-taskbar-theme="orbital"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) :is(.window-content button, .dialog-buttons button):not(.tags-dialog-add-btn, .tag-remove-btn) {
   background: var(--ltb-control);
   color: var(--ltb-text);
   border-color: var(--ltb-border);
 }
-body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="retro-terminal"], [data-taskbar-theme="terminal-red"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-quest-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) :is(.window-content button, .dialog-buttons button):not(:disabled, .tags-dialog-add-btn, .tag-remove-btn):is(:hover, :focus-visible) {
+body:is([data-taskbar-theme="simple-light"], [data-taskbar-theme="detective"], [data-taskbar-theme="neon"], [data-taskbar-theme="gothic-horror"], [data-taskbar-theme="fantasy"], [data-taskbar-theme="terminal-green"], [data-taskbar-theme="terminal-red"], [data-taskbar-theme="orbital"]) :is(#lichsoma-taskbar, #taskbar-system-menu-panel, #taskbar-player-list-panel, #taskbar-screen-panel, #context-menu.lichsoma-taskbar-context-menu, [id^="lichsoma-taskbar-tags-"]) :is(.window-content button, .dialog-buttons button):not(:disabled, .tags-dialog-add-btn, .tag-remove-btn):is(:hover, :focus-visible) {
   /* Override Speaker Selector's global application hover background. */
   background: var(--ltb-hover) !important;
   color: var(--ltb-accent);
   border-color: var(--ltb-accent);
 }
+
+body[data-taskbar-theme="orbital"] {
+  --ltb-bg: var(--taskbar-color, #081120);
+  --ltb-control: #182e48;
+  --ltb-text: var(--ls-p-orbital-ink, #e4f5ff);
+  --ltb-muted: var(--ls-p-orbital-muted, #adcbe0);
+  --ltb-border: var(--ls-p-orbital-line, #416584);
+  --ltb-hover: #2d4c63;
+  --ltb-active: #204663;
+  --ltb-accent: var(--ls-p-orbital-accent, #a2f3ff);
+  --ltb-success: #87e8d6;
+  --ltb-danger: #ff988b;
+  --ltb-font: var(--font-primary, system-ui, sans-serif);
+}
+
+/* Gothic Horror and Wizard’s Grimoire */
+body[data-taskbar-theme="gothic-horror"] {
+  --ltb-text: var(--ls-p-gothic-ink, #e4e3e3);
+  --ltb-muted: var(--ls-p-gothic-muted, #b1afb9);
+  --ltb-border: var(--ls-p-gothic-line, #565662);
+  --ltb-hover: #492534;
+  --ltb-active: #711b32;
+  --ltb-accent: var(--ls-p-gothic-accent, #c5c7d2);
+  --ltb-success: #bac9c4;
+  --ltb-danger: #ff8994;
+  --ltb-control: #292731;
+  --ltb-bg: var(--taskbar-color, #29131d);
+  --ltb-font: var(--font-primary, sans-serif);
+}
+body[data-taskbar-theme="fantasy"] {
+  --ltb-text: var(--ls-p-fantasy-ink, #ece8f7);
+  --ltb-muted: var(--ls-p-fantasy-muted, #c1b9d3);
+  --ltb-border: var(--ls-p-fantasy-line, #686487);
+  --ltb-hover: #3d4a5c;
+  --ltb-active: #204950;
+  --ltb-accent: var(--ls-p-fantasy-accent, #84ecdd);
+  --ltb-success: #86e3bc;
+  --ltb-danger: #ff9fab;
+  --ltb-control: #302d45;
+  --ltb-bg: var(--taskbar-color, #0d0a19);
+  --ltb-font: var(--font-primary, sans-serif);
+}
+@layer reset {
+ body:is([data-taskbar-theme="gothic-horror"], [data-taskbar-theme="fantasy"]) {
+  & #lichsoma-taskbar {border:0}
+  & #lichsoma-taskbar :is(button,.ui-control,[role=button],a):not(.taskbar-window-btn) {border-color:transparent!important;background:transparent!important;box-shadow:none;text-shadow:none;color:var(--ltb-text)}
+  & #lichsoma-taskbar :is(button,.ui-control,[role=button],a):not(.taskbar-window-btn):is(:hover,:focus-visible) {color:var(--ltb-accent)!important;background:#ffffff0c!important}
+ }
+}
+
+body[data-taskbar-theme="gothic-horror"] :is(.taskbar-window-btn .window-name, .player-list-title, .tags-dialog-title) {
+  font-family: var(--ls-font-gothic, LichRoh), LichBoku, LichBakudai, var(--ltb-font, sans-serif);
+  font-synthesis: none;
+}
+
+body[data-taskbar-theme="fantasy"] :is(.taskbar-window-btn .window-name, .player-list-title, .tags-dialog-title) {
+  font-family: var(--ls-font-fantasy, LSAstral), var(--ls-astral-han, LSAstralKR), var(--ltb-font, sans-serif);
+  font-synthesis: none;
+}
+
+/* Shared title faces. Each package also works on its own. */
+@font-face {
+  font-family: LichBakudai;
+  src: url("../fonts/titles/bakudai.ttf") format("truetype");
+  font-display: swap;
+  unicode-range: U+3400-9FFF, U+F900-FAFF, U+20000-323AF;
+}
+@font-face {
+  font-family: LichRoh;
+  src: url("../fonts/titles/roh.ttf") format("truetype");
+  font-display: swap;
+  unicode-range: U+0020-024F, U+1100-11FF, U+3130-318F, U+AC00-D7A3;
+}
+@font-face {
+  font-family: LichBoku;
+  src: url("../fonts/titles/yujiboku.ttf") format("truetype");
+  font-display: swap;
+  unicode-range: U+3000-30FF, U+31F0-31FF, U+FF61-FF9F;
+}
+
+/* Button palette v3 — scoped to this package, including offline SVG brush fills. */
+body[data-taskbar-theme="simple-dark"] :is(#lichsoma-taskbar,#taskbar-system-menu-panel,#taskbar-player-list-panel,#taskbar-screen-panel,#context-menu.lichsoma-taskbar-context-menu,[id^="lichsoma-taskbar-tags-"]) {
+  --lsb-idle: #25232e;
+  --lsb-over: #40393c;
+  --lsb-chosen: #483b36;
+  --lsb-ink: var(--ls-p-dark-ink, #e8e5df);
+  --lsb-halo: var(--ls-p-dark-accent, #d7b78b);
+  --lsb-line: #524a57;
+  --lsb-off: #1a1922;
+  --lsb-dim: var(--ls-p-dark-muted, #b4acaa);
+  --lsb-faint: #524a57;
+}
+body[data-taskbar-theme="simple-light"] :is(#lichsoma-taskbar,#taskbar-system-menu-panel,#taskbar-player-list-panel,#taskbar-screen-panel,#context-menu.lichsoma-taskbar-context-menu,[id^="lichsoma-taskbar-tags-"]) {
+  --lsb-idle: #e8edf4;
+  --lsb-over: #ccd6e2;
+  --lsb-chosen: #cedfef;
+  --lsb-ink: var(--ls-p-light-ink, #222b39);
+  --lsb-halo: var(--ls-p-light-accent, #2d537c);
+  --lsb-line: var(--ls-p-light-line, #9bafc4);
+  --lsb-off: #f9fafd;
+  --lsb-dim: #435365;
+  --lsb-faint: var(--ls-p-light-line, #9bafc4);
+}
+body[data-taskbar-theme="terminal-green"] :is(#lichsoma-taskbar,#taskbar-system-menu-panel,#taskbar-player-list-panel,#taskbar-screen-panel,#context-menu.lichsoma-taskbar-context-menu,[id^="lichsoma-taskbar-tags-"]) {
+  --lsb-idle: #132c20;
+  --lsb-over: #2c4c3c;
+  --lsb-chosen: #1a4932;
+  --lsb-ink: var(--ls-p-green-ink, #8fffc7);
+  --lsb-halo: var(--ls-p-green-accent, #baffdd);
+  --lsb-line: var(--ls-p-green-line, #386c50);
+  --lsb-off: #0b1913;
+  --lsb-dim: var(--ls-p-green-muted, #7cc6a4);
+  --lsb-faint: var(--ls-p-green-line, #386c50);
+}
+body[data-taskbar-theme="terminal-red"] :is(#lichsoma-taskbar,#taskbar-system-menu-panel,#taskbar-player-list-panel,#taskbar-screen-panel,#context-menu.lichsoma-taskbar-context-menu,[id^="lichsoma-taskbar-tags-"]) {
+  --lsb-idle: #311419;
+  --lsb-over: #503034;
+  --lsb-chosen: #582025;
+  --lsb-ink: var(--ls-p-red-ink, #ff9b9b);
+  --lsb-halo: var(--ls-p-red-accent, #ffd0d0);
+  --lsb-line: var(--ls-p-red-line, #763b40);
+  --lsb-off: #1e0c0f;
+  --lsb-dim: var(--ls-p-red-muted, #e38f93);
+  --lsb-faint: var(--ls-p-red-line, #763b40);
+}
+body[data-taskbar-theme="orbital"] :is(#lichsoma-taskbar,#taskbar-system-menu-panel,#taskbar-player-list-panel,#taskbar-screen-panel,#context-menu.lichsoma-taskbar-context-menu,[id^="lichsoma-taskbar-tags-"]) {
+  --lsb-idle: #182e48;
+  --lsb-over: #2d4c63;
+  --lsb-chosen: #204663;
+  --lsb-ink: var(--ls-p-orbital-ink, #e4f5ff);
+  --lsb-halo: var(--ls-p-orbital-accent, #a2f3ff);
+  --lsb-line: var(--ls-p-orbital-line, #416584);
+  --lsb-off: #101f32;
+  --lsb-dim: var(--ls-p-orbital-muted, #adcbe0);
+  --lsb-faint: var(--ls-p-orbital-line, #416584);
+}
+body[data-taskbar-theme="gothic-horror"] {
+  --ltb-selected-brush: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='48' viewBox='0 0 256 48' preserveAspectRatio='none'%3E%3Cg fill='none'%3E%3Cpath d='M19.8 14 Q126 15 229.6 12' stroke='%23711b32' stroke-opacity='.5' stroke-width='3'/%3E%3Cpath d='M7.6 19 Q126 21 241.6 17' stroke='%23711b32' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M22.3 10 Q126 10 246.2 12' stroke='%23711b32' stroke-opacity='.4' stroke-width='2'/%3E%3Cpath d='M22.1 15 Q126 16 247.2 14' stroke='%23711b32' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M5.1 15 Q126 15 239.2 17' stroke='%23711b32' stroke-opacity='.8' stroke-width='3'/%3E%3Cpath d='M4.5 30 Q126 31 237.8 30' stroke='%23711b32' stroke-opacity='.8' stroke-width='1'/%3E%3Cpath d='M20.0 12 Q126 9 246.4 12' stroke='%23711b32' stroke-opacity='.8' stroke-width='3'/%3E%3Cpath d='M17.6 8 Q126 6 229.0 6' stroke='%23711b32' stroke-opacity='.6' stroke-width='1'/%3E%3Cpath d='M13.5 41 Q126 39 239.2 42' stroke='%23711b32' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M20.1 15 Q126 16 243.2 16' stroke='%23711b32' stroke-opacity='.8' stroke-width='3'/%3E%3Cpath d='M29.3 36 Q126 37 229.2 35' stroke='%23711b32' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M15.2 4 Q126 5 224.6 4' stroke='%23711b32' stroke-opacity='.6' stroke-width='1'/%3E%3Cpath d='M24.5 41 Q126 42 232.2 40' stroke='%23711b32' stroke-opacity='.7' stroke-width='4'/%3E%3Cpath d='M27.4 13 Q126 10 231.0 12' stroke='%23711b32' stroke-opacity='.6' stroke-width='3'/%3E%3Cpath d='M22.5 41 Q126 39 243.2 40' stroke='%23711b32' stroke-opacity='.5' stroke-width='2'/%3E%3Cpath d='M9.7 11 Q126 13 238.8 10' stroke='%23711b32' stroke-opacity='.4' stroke-width='3'/%3E%3Cpath d='M10.4 13 Q126 14 246.0 12' stroke='%23711b32' stroke-opacity='.3' stroke-width='4'/%3E%3Cpath d='M11.6 22 Q126 18 252.4 23' stroke='%23711b32' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M23.8 32 Q126 34 234.6 31' stroke='%23711b32' stroke-opacity='.7' stroke-width='4'/%3E%3Cpath d='M15.8 32 Q126 32 247.6 33' stroke='%23711b32' stroke-opacity='.4' stroke-width='2'/%3E%3Cpath d='M23.1 31 Q126 33 230.2 33' stroke='%23711b32' stroke-opacity='.6' stroke-width='1'/%3E%3Cpath d='M28.9 40 Q126 41 232.8 39' stroke='%23711b32' stroke-opacity='.4' stroke-width='2'/%3E%3Cpath d='M10.0 34 Q126 30 233.4 35' stroke='%23711b32' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M26.0 9 Q126 9 240.6 8' stroke='%23711b32' stroke-opacity='.4' stroke-width='1'/%3E%3Cpath d='M18.9 20 Q126 17 240.2 19' stroke='%23711b32' stroke-opacity='.8' stroke-width='2'/%3E%3Cpath d='M20.3 21 Q126 18 244.8 23' stroke='%23711b32' stroke-opacity='.7' stroke-width='2'/%3E%3Cpath d='M27.5 41 Q126 43 233.2 41' stroke='%23711b32' stroke-opacity='.5' stroke-width='1'/%3E%3Cpath d='M20.5 41 Q126 39 239.2 40' stroke='%23711b32' stroke-opacity='.4' stroke-width='2'/%3E%3Cpath d='M19.6 38 Q126 37 237.0 37' stroke='%23711b32' stroke-opacity='.8' stroke-width='1'/%3E%3Cpath d='M7.8 29 Q126 27 240.4 31' stroke='%23711b32' stroke-opacity='.5' stroke-width='3'/%3E%3Cpath d='M27.4 13 Q126 15 232.0 15' stroke='%23711b32' stroke-opacity='.8' stroke-width='1'/%3E%3Cpath d='M17.3 36 Q126 34 239.2 37' stroke='%23711b32' stroke-opacity='.5' stroke-width='3'/%3E%3Cpath d='M9.6 27 Q126 29 236.6 26' stroke='%23711b32' stroke-opacity='.6' stroke-width='3'/%3E%3Cpath d='M12.6 24 Q126 22 235.4 23' stroke='%23711b32' stroke-opacity='.6' stroke-width='3'/%3E%3Cpath d='M19.3 36 Q126 32 232.2 34' stroke='%23711b32' stroke-opacity='.3' stroke-width='1'/%3E%3Cpath d='M16.8 29 Q126 25 244.4 31' stroke='%23711b32' stroke-opacity='.5' stroke-width='1'/%3E%3Cpath d='M30.0 9 Q126 9 241.6 7' stroke='%23711b32' stroke-opacity='.7' stroke-width='3'/%3E%3Cpath d='M20.2 28 Q126 30 243.0 27' stroke='%23711b32' stroke-opacity='.7' stroke-width='3'/%3E%3Cpath d='M18.2 39 Q126 41 244.4 37' stroke='%23711b32' stroke-opacity='.5' stroke-width='2'/%3E%3Cpath d='M20.6 19 Q126 21 232.6 20' stroke='%23711b32' stroke-opacity='.5' stroke-width='2'/%3E%3Cpath d='M9.3 10 Q126 10 238.2 9' stroke='%23711b32' stroke-opacity='.6' stroke-width='3'/%3E%3Cpath d='M14.2 18 Q126 16 239.0 17' stroke='%23711b32' stroke-opacity='.4' stroke-width='1'/%3E%3Cpath d='M22.0 37 Q126 36 226.6 39' stroke='%23711b32' stroke-opacity='.6' stroke-width='4'/%3E%3Cpath d='M5.8 17 Q126 17 248.4 17' stroke='%23711b32' stroke-opacity='.4' stroke-width='3'/%3E%3Cpath d='M20.6 19 Q126 19 243.6 17' stroke='%23711b32' stroke-opacity='.7' stroke-width='4'/%3E%3Cpath d='M17.2 39 Q126 41 240.4 37' stroke='%23711b32' stroke-opacity='.6' stroke-width='3'/%3E%3Cpath d='M16.9 40 Q126 36 243.8 38' stroke='%23711b32' stroke-opacity='.4' stroke-width='2'/%3E%3Cpath d='M26.0 37 Q126 33 237.6 37' stroke='%23711b32' stroke-opacity='.7' stroke-width='4'/%3E%3Cpath d='M31.5 41 Q126 41 227.2 43' stroke='%23711b32' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M9.4 33 Q126 30 241.0 34' stroke='%23711b32' stroke-opacity='.4' stroke-width='1'/%3E%3Cpath d='M20.8 3 Q126 3 240.0 5' stroke='%23711b32' stroke-opacity='.8' stroke-width='4'/%3E%3Cpath d='M13.6 22 Q126 23 240.4 20' stroke='%23711b32' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M15.3 36 Q126 35 227.2 36' stroke='%23711b32' stroke-opacity='.5' stroke-width='3'/%3E%3Cpath d='M18.2 7 Q126 3 240.4 5' stroke='%23711b32' stroke-opacity='.4' stroke-width='4'/%3E%3Cpath d='M4.2 18 Q126 17 234.0 18' stroke='%23711b32' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M13.4 13 Q126 10 233.0 12' stroke='%23711b32' stroke-opacity='.6' stroke-width='1'/%3E%3Cpath d='M4.2 28 Q126 29 237.0 28' stroke='%23711b32' stroke-opacity='.3' stroke-width='1'/%3E%3Cpath d='M26.4 33 Q126 30 242.0 33' stroke='%23711b32' stroke-opacity='.7' stroke-width='1'/%3E%3Cpath d='M15.7 11 Q126 10 243.8 10' stroke='%23711b32' stroke-opacity='.8' stroke-width='1'/%3E%3Cpath d='M27.9 6 Q126 6 231.8 7' stroke='%23711b32' stroke-opacity='.4' stroke-width='3'/%3E%3Cpath d='M16.6 38 Q126 39 234.0 39' stroke='%23711b32' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M2.0 23 Q126 22 242.0 24' stroke='%23711b32' stroke-opacity='.4' stroke-width='4'/%3E%3Cpath d='M31.2 7 Q126 5 236.4 6' stroke='%23711b32' stroke-opacity='.7' stroke-width='3'/%3E%3Cpath d='M13.2 28 Q126 28 243.0 26' stroke='%23711b32' stroke-opacity='.8' stroke-width='2'/%3E%3Cpath d='M12.6 19 Q126 21 242.6 17' stroke='%23711b32' stroke-opacity='.5' stroke-width='1'/%3E%3Cpath d='M16.3 21 Q126 18 239.8 23' stroke='%23711b32' stroke-opacity='.3' stroke-width='4'/%3E%3Cpath d='M8.6 27 Q126 23 248.6 25' stroke='%23711b32' stroke-opacity='.3' stroke-width='1'/%3E%3Cpath d='M14.2 18 Q126 14 240.0 18' stroke='%23711b32' stroke-opacity='.7' stroke-width='2'/%3E%3Cpath d='M16.3 36 Q126 34 242.2 34' stroke='%23711b32' stroke-opacity='.6' stroke-width='4'/%3E%3Cpath d='M20.0 34 Q126 35 237.4 32' stroke='%23711b32' stroke-opacity='.3' stroke-width='2'/%3E%3Cpath d='M23.2 42 Q126 43 243.6 40' stroke='%23711b32' stroke-opacity='.5' stroke-width='4'/%3E%3Cpath d='M22.6 27 Q126 29 251.6 25' stroke='%23711b32' stroke-opacity='.5' stroke-width='1'/%3E%3Cpath d='M1.0 23 Q126 25 245.0 25' stroke='%23711b32' stroke-opacity='.4' stroke-width='4'/%3E%3Cpath d='M21.6 38 Q126 40 238.0 40' stroke='%23711b32' stroke-opacity='.8' stroke-width='1'/%3E%3Cpath d='M15.8 43 Q126 44 230.0 44' stroke='%23711b32' stroke-opacity='.3' stroke-width='2'/%3E%3Cpath d='M10.2 18 Q126 16 233.0 20' stroke='%23711b32' stroke-opacity='.4' stroke-width='3'/%3E%3Cpath d='M15.8 17 Q126 14 242.4 16' stroke='%23711b32' stroke-opacity='.4' stroke-width='1'/%3E%3Cpath d='M16.6 8 Q126 10 235.0 7' stroke='%23711b32' stroke-opacity='.6' stroke-width='1'/%3E%3Cpath d='M15.6 38 Q126 39 226.0 39' stroke='%23711b32' stroke-opacity='.8' stroke-width='1'/%3E%3Cpath d='M11.6 19 Q126 20 242.6 20' stroke='%23711b32' stroke-opacity='.5' stroke-width='1'/%3E%3Cpath d='M9.4 33 Q126 29 232.0 31' stroke='%23711b32' stroke-opacity='.3' stroke-width='4'/%3E%3Cpath d='M12.5 41 Q126 43 232.2 42' stroke='%23711b32' stroke-opacity='.6' stroke-width='3'/%3E%3Cpath d='M7.7 11 Q126 11 234.8 13' stroke='%23711b32' stroke-opacity='.3' stroke-width='4'/%3E%3Cpath d='M19.8 43 Q126 40 231.0 44' stroke='%23711b32' stroke-opacity='.8' stroke-width='4'/%3E%3Cpath d='M12.0 37 Q126 38 231.6 39' stroke='%23711b32' stroke-opacity='.6' stroke-width='3'/%3E%3Cpath d='M17.5 5 Q126 1 225.2 7' stroke='%23711b32' stroke-opacity='.8' stroke-width='1'/%3E%3Cpath d='M22.9 20 Q126 17 243.2 22' stroke='%23711b32' stroke-opacity='.8' stroke-width='2'/%3E%3Cpath d='M19.0 37 Q126 39 242.6 38' stroke='%23711b32' stroke-opacity='.8' stroke-width='2'/%3E%3Cpath d='M23.0 34 Q126 35 243.4 33' stroke='%23711b32' stroke-opacity='.5' stroke-width='4'/%3E%3Cpath d='M21.2 18 Q126 16 235.0 18' stroke='%23711b32' stroke-opacity='.5' stroke-width='4'/%3E%3Cpath d='M10.3 25 Q126 23 234.8 23' stroke='%23711b32' stroke-opacity='.4' stroke-width='4'/%3E%3Cpath d='M26.4 33 Q126 32 248.0 34' stroke='%23711b32' stroke-opacity='.7' stroke-width='1'/%3E%3Cpath d='M13 38q90 -3 200 1' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M54 16q90 -3 192 0' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M45 14q90 -3 189 -2' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M35 45q90 -3 169 2' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M18 39q90 -3 165 -3' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M97 42q90 -3 126 -3' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M4 13q90 -3 229 -2' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M98 23q90 -3 128 0' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M66 2q90 -3 187 0' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M57 20q90 -3 177 -3' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M7 35q90 -3 157 -3' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M35 31q90 -3 196 -3' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M22 36q90 -3 152 -3' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M15 25q90 -3 142 -2' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M65 45q90 -3 179 1' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M67 34q90 -3 117 1' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M44 23q90 -3 184 -3' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M45 30q90 -3 182 -2' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M55 28q90 -3 144 1' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M71 35q90 -3 142 0' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M80 17q90 -3 112 -1' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M40 18q90 -3 150 2' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M80 11q90 -3 170 1' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M85 45q90 -3 87 -3' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M3 44q90 -3 222 0' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M36 3q90 -3 148 -2' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M2 30q90 -3 210 -2' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M94 22q90 -3 101 -1' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M38 45q90 -3 184 -3' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M38 40q90 -3 155 1' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M57 2q90 -3 193 -2' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M46 44q90 -3 199 1' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M93 27q90 -3 159 -3' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M96 40q90 -3 72 -2' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M83 4q90 -3 140 1' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M45 34q90 -3 151 2' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M46 16q90 -3 131 2' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M13 5q90 -3 231 0' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M48 24q90 -3 134 1' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M30 35q90 -3 139 2' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M7 37q90 -3 237 -1' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M60 7q90 -3 111 -1' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M99 39q90 -3 92 -2' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M60 41q90 -3 117 -1' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M71 38q90 -3 138 -1' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M70 31q90 -3 135 2' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M98 14q90 -3 143 2' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M18 13q90 -3 184 -2' stroke='%23711b32' stroke-width='.8' opacity='.1'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat;
+}
+body[data-taskbar-theme="gothic-horror"] :is(#lichsoma-taskbar,#taskbar-system-menu-panel,#taskbar-player-list-panel,#taskbar-screen-panel,#context-menu.lichsoma-taskbar-context-menu,[id^="lichsoma-taskbar-tags-"]) {
+  --lsb-idle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='48' viewBox='0 0 256 48' preserveAspectRatio='none'%3E%3Cg fill='none'%3E%3Cpath d='M19.8 14 Q126 15 229.6 12' stroke='%23501528' stroke-opacity='.5' stroke-width='3'/%3E%3Cpath d='M7.6 19 Q126 21 241.6 17' stroke='%23501528' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M22.3 10 Q126 10 246.2 12' stroke='%23501528' stroke-opacity='.4' stroke-width='2'/%3E%3Cpath d='M22.1 15 Q126 16 247.2 14' stroke='%23501528' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M5.1 15 Q126 15 239.2 17' stroke='%23501528' stroke-opacity='.8' stroke-width='3'/%3E%3Cpath d='M4.5 30 Q126 31 237.8 30' stroke='%23501528' stroke-opacity='.8' stroke-width='1'/%3E%3Cpath d='M20.0 12 Q126 9 246.4 12' stroke='%23501528' stroke-opacity='.8' stroke-width='3'/%3E%3Cpath d='M17.6 8 Q126 6 229.0 6' stroke='%23501528' stroke-opacity='.6' stroke-width='1'/%3E%3Cpath d='M13.5 41 Q126 39 239.2 42' stroke='%23501528' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M20.1 15 Q126 16 243.2 16' stroke='%23501528' stroke-opacity='.8' stroke-width='3'/%3E%3Cpath d='M29.3 36 Q126 37 229.2 35' stroke='%23501528' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M15.2 4 Q126 5 224.6 4' stroke='%23501528' stroke-opacity='.6' stroke-width='1'/%3E%3Cpath d='M24.5 41 Q126 42 232.2 40' stroke='%23501528' stroke-opacity='.7' stroke-width='4'/%3E%3Cpath d='M27.4 13 Q126 10 231.0 12' stroke='%23501528' stroke-opacity='.6' stroke-width='3'/%3E%3Cpath d='M22.5 41 Q126 39 243.2 40' stroke='%23501528' stroke-opacity='.5' stroke-width='2'/%3E%3Cpath d='M9.7 11 Q126 13 238.8 10' stroke='%23501528' stroke-opacity='.4' stroke-width='3'/%3E%3Cpath d='M10.4 13 Q126 14 246.0 12' stroke='%23501528' stroke-opacity='.3' stroke-width='4'/%3E%3Cpath d='M11.6 22 Q126 18 252.4 23' stroke='%23501528' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M23.8 32 Q126 34 234.6 31' stroke='%23501528' stroke-opacity='.7' stroke-width='4'/%3E%3Cpath d='M15.8 32 Q126 32 247.6 33' stroke='%23501528' stroke-opacity='.4' stroke-width='2'/%3E%3Cpath d='M23.1 31 Q126 33 230.2 33' stroke='%23501528' stroke-opacity='.6' stroke-width='1'/%3E%3Cpath d='M28.9 40 Q126 41 232.8 39' stroke='%23501528' stroke-opacity='.4' stroke-width='2'/%3E%3Cpath d='M10.0 34 Q126 30 233.4 35' stroke='%23501528' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M26.0 9 Q126 9 240.6 8' stroke='%23501528' stroke-opacity='.4' stroke-width='1'/%3E%3Cpath d='M18.9 20 Q126 17 240.2 19' stroke='%23501528' stroke-opacity='.8' stroke-width='2'/%3E%3Cpath d='M20.3 21 Q126 18 244.8 23' stroke='%23501528' stroke-opacity='.7' stroke-width='2'/%3E%3Cpath d='M27.5 41 Q126 43 233.2 41' stroke='%23501528' stroke-opacity='.5' stroke-width='1'/%3E%3Cpath d='M20.5 41 Q126 39 239.2 40' stroke='%23501528' stroke-opacity='.4' stroke-width='2'/%3E%3Cpath d='M19.6 38 Q126 37 237.0 37' stroke='%23501528' stroke-opacity='.8' stroke-width='1'/%3E%3Cpath d='M7.8 29 Q126 27 240.4 31' stroke='%23501528' stroke-opacity='.5' stroke-width='3'/%3E%3Cpath d='M27.4 13 Q126 15 232.0 15' stroke='%23501528' stroke-opacity='.8' stroke-width='1'/%3E%3Cpath d='M17.3 36 Q126 34 239.2 37' stroke='%23501528' stroke-opacity='.5' stroke-width='3'/%3E%3Cpath d='M9.6 27 Q126 29 236.6 26' stroke='%23501528' stroke-opacity='.6' stroke-width='3'/%3E%3Cpath d='M12.6 24 Q126 22 235.4 23' stroke='%23501528' stroke-opacity='.6' stroke-width='3'/%3E%3Cpath d='M19.3 36 Q126 32 232.2 34' stroke='%23501528' stroke-opacity='.3' stroke-width='1'/%3E%3Cpath d='M16.8 29 Q126 25 244.4 31' stroke='%23501528' stroke-opacity='.5' stroke-width='1'/%3E%3Cpath d='M30.0 9 Q126 9 241.6 7' stroke='%23501528' stroke-opacity='.7' stroke-width='3'/%3E%3Cpath d='M20.2 28 Q126 30 243.0 27' stroke='%23501528' stroke-opacity='.7' stroke-width='3'/%3E%3Cpath d='M18.2 39 Q126 41 244.4 37' stroke='%23501528' stroke-opacity='.5' stroke-width='2'/%3E%3Cpath d='M20.6 19 Q126 21 232.6 20' stroke='%23501528' stroke-opacity='.5' stroke-width='2'/%3E%3Cpath d='M9.3 10 Q126 10 238.2 9' stroke='%23501528' stroke-opacity='.6' stroke-width='3'/%3E%3Cpath d='M14.2 18 Q126 16 239.0 17' stroke='%23501528' stroke-opacity='.4' stroke-width='1'/%3E%3Cpath d='M22.0 37 Q126 36 226.6 39' stroke='%23501528' stroke-opacity='.6' stroke-width='4'/%3E%3Cpath d='M5.8 17 Q126 17 248.4 17' stroke='%23501528' stroke-opacity='.4' stroke-width='3'/%3E%3Cpath d='M20.6 19 Q126 19 243.6 17' stroke='%23501528' stroke-opacity='.7' stroke-width='4'/%3E%3Cpath d='M17.2 39 Q126 41 240.4 37' stroke='%23501528' stroke-opacity='.6' stroke-width='3'/%3E%3Cpath d='M16.9 40 Q126 36 243.8 38' stroke='%23501528' stroke-opacity='.4' stroke-width='2'/%3E%3Cpath d='M26.0 37 Q126 33 237.6 37' stroke='%23501528' stroke-opacity='.7' stroke-width='4'/%3E%3Cpath d='M31.5 41 Q126 41 227.2 43' stroke='%23501528' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M9.4 33 Q126 30 241.0 34' stroke='%23501528' stroke-opacity='.4' stroke-width='1'/%3E%3Cpath d='M20.8 3 Q126 3 240.0 5' stroke='%23501528' stroke-opacity='.8' stroke-width='4'/%3E%3Cpath d='M13.6 22 Q126 23 240.4 20' stroke='%23501528' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M15.3 36 Q126 35 227.2 36' stroke='%23501528' stroke-opacity='.5' stroke-width='3'/%3E%3Cpath d='M18.2 7 Q126 3 240.4 5' stroke='%23501528' stroke-opacity='.4' stroke-width='4'/%3E%3Cpath d='M4.2 18 Q126 17 234.0 18' stroke='%23501528' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M13.4 13 Q126 10 233.0 12' stroke='%23501528' stroke-opacity='.6' stroke-width='1'/%3E%3Cpath d='M4.2 28 Q126 29 237.0 28' stroke='%23501528' stroke-opacity='.3' stroke-width='1'/%3E%3Cpath d='M26.4 33 Q126 30 242.0 33' stroke='%23501528' stroke-opacity='.7' stroke-width='1'/%3E%3Cpath d='M15.7 11 Q126 10 243.8 10' stroke='%23501528' stroke-opacity='.8' stroke-width='1'/%3E%3Cpath d='M27.9 6 Q126 6 231.8 7' stroke='%23501528' stroke-opacity='.4' stroke-width='3'/%3E%3Cpath d='M16.6 38 Q126 39 234.0 39' stroke='%23501528' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M2.0 23 Q126 22 242.0 24' stroke='%23501528' stroke-opacity='.4' stroke-width='4'/%3E%3Cpath d='M31.2 7 Q126 5 236.4 6' stroke='%23501528' stroke-opacity='.7' stroke-width='3'/%3E%3Cpath d='M13.2 28 Q126 28 243.0 26' stroke='%23501528' stroke-opacity='.8' stroke-width='2'/%3E%3Cpath d='M12.6 19 Q126 21 242.6 17' stroke='%23501528' stroke-opacity='.5' stroke-width='1'/%3E%3Cpath d='M16.3 21 Q126 18 239.8 23' stroke='%23501528' stroke-opacity='.3' stroke-width='4'/%3E%3Cpath d='M8.6 27 Q126 23 248.6 25' stroke='%23501528' stroke-opacity='.3' stroke-width='1'/%3E%3Cpath d='M14.2 18 Q126 14 240.0 18' stroke='%23501528' stroke-opacity='.7' stroke-width='2'/%3E%3Cpath d='M16.3 36 Q126 34 242.2 34' stroke='%23501528' stroke-opacity='.6' stroke-width='4'/%3E%3Cpath d='M20.0 34 Q126 35 237.4 32' stroke='%23501528' stroke-opacity='.3' stroke-width='2'/%3E%3Cpath d='M23.2 42 Q126 43 243.6 40' stroke='%23501528' stroke-opacity='.5' stroke-width='4'/%3E%3Cpath d='M22.6 27 Q126 29 251.6 25' stroke='%23501528' stroke-opacity='.5' stroke-width='1'/%3E%3Cpath d='M1.0 23 Q126 25 245.0 25' stroke='%23501528' stroke-opacity='.4' stroke-width='4'/%3E%3Cpath d='M21.6 38 Q126 40 238.0 40' stroke='%23501528' stroke-opacity='.8' stroke-width='1'/%3E%3Cpath d='M15.8 43 Q126 44 230.0 44' stroke='%23501528' stroke-opacity='.3' stroke-width='2'/%3E%3Cpath d='M10.2 18 Q126 16 233.0 20' stroke='%23501528' stroke-opacity='.4' stroke-width='3'/%3E%3Cpath d='M15.8 17 Q126 14 242.4 16' stroke='%23501528' stroke-opacity='.4' stroke-width='1'/%3E%3Cpath d='M16.6 8 Q126 10 235.0 7' stroke='%23501528' stroke-opacity='.6' stroke-width='1'/%3E%3Cpath d='M15.6 38 Q126 39 226.0 39' stroke='%23501528' stroke-opacity='.8' stroke-width='1'/%3E%3Cpath d='M11.6 19 Q126 20 242.6 20' stroke='%23501528' stroke-opacity='.5' stroke-width='1'/%3E%3Cpath d='M9.4 33 Q126 29 232.0 31' stroke='%23501528' stroke-opacity='.3' stroke-width='4'/%3E%3Cpath d='M12.5 41 Q126 43 232.2 42' stroke='%23501528' stroke-opacity='.6' stroke-width='3'/%3E%3Cpath d='M7.7 11 Q126 11 234.8 13' stroke='%23501528' stroke-opacity='.3' stroke-width='4'/%3E%3Cpath d='M19.8 43 Q126 40 231.0 44' stroke='%23501528' stroke-opacity='.8' stroke-width='4'/%3E%3Cpath d='M12.0 37 Q126 38 231.6 39' stroke='%23501528' stroke-opacity='.6' stroke-width='3'/%3E%3Cpath d='M17.5 5 Q126 1 225.2 7' stroke='%23501528' stroke-opacity='.8' stroke-width='1'/%3E%3Cpath d='M22.9 20 Q126 17 243.2 22' stroke='%23501528' stroke-opacity='.8' stroke-width='2'/%3E%3Cpath d='M19.0 37 Q126 39 242.6 38' stroke='%23501528' stroke-opacity='.8' stroke-width='2'/%3E%3Cpath d='M23.0 34 Q126 35 243.4 33' stroke='%23501528' stroke-opacity='.5' stroke-width='4'/%3E%3Cpath d='M21.2 18 Q126 16 235.0 18' stroke='%23501528' stroke-opacity='.5' stroke-width='4'/%3E%3Cpath d='M10.3 25 Q126 23 234.8 23' stroke='%23501528' stroke-opacity='.4' stroke-width='4'/%3E%3Cpath d='M26.4 33 Q126 32 248.0 34' stroke='%23501528' stroke-opacity='.7' stroke-width='1'/%3E%3Cpath d='M13 38q90 -3 200 1' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M54 16q90 -3 192 0' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M45 14q90 -3 189 -2' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M35 45q90 -3 169 2' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M18 39q90 -3 165 -3' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M97 42q90 -3 126 -3' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M4 13q90 -3 229 -2' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M98 23q90 -3 128 0' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M66 2q90 -3 187 0' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M57 20q90 -3 177 -3' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M7 35q90 -3 157 -3' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M35 31q90 -3 196 -3' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M22 36q90 -3 152 -3' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M15 25q90 -3 142 -2' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M65 45q90 -3 179 1' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M67 34q90 -3 117 1' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M44 23q90 -3 184 -3' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M45 30q90 -3 182 -2' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M55 28q90 -3 144 1' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M71 35q90 -3 142 0' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M80 17q90 -3 112 -1' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M40 18q90 -3 150 2' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M80 11q90 -3 170 1' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M85 45q90 -3 87 -3' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M3 44q90 -3 222 0' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M36 3q90 -3 148 -2' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M2 30q90 -3 210 -2' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M94 22q90 -3 101 -1' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M38 45q90 -3 184 -3' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M38 40q90 -3 155 1' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M57 2q90 -3 193 -2' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M46 44q90 -3 199 1' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M93 27q90 -3 159 -3' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M96 40q90 -3 72 -2' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M83 4q90 -3 140 1' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M45 34q90 -3 151 2' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M46 16q90 -3 131 2' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M13 5q90 -3 231 0' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M48 24q90 -3 134 1' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M30 35q90 -3 139 2' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M7 37q90 -3 237 -1' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M60 7q90 -3 111 -1' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M99 39q90 -3 92 -2' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M60 41q90 -3 117 -1' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M71 38q90 -3 138 -1' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M70 31q90 -3 135 2' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M98 14q90 -3 143 2' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M18 13q90 -3 184 -2' stroke='%23501528' stroke-width='.8' opacity='.1'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat;
+  --lsb-over: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='48' viewBox='0 0 256 48' preserveAspectRatio='none'%3E%3Cg fill='none'%3E%3Cpath d='M19.8 14 Q126 15 229.6 12' stroke='%239e1e3b' stroke-opacity='.5' stroke-width='3'/%3E%3Cpath d='M7.6 19 Q126 21 241.6 17' stroke='%239e1e3b' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M22.3 10 Q126 10 246.2 12' stroke='%239e1e3b' stroke-opacity='.4' stroke-width='2'/%3E%3Cpath d='M22.1 15 Q126 16 247.2 14' stroke='%239e1e3b' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M5.1 15 Q126 15 239.2 17' stroke='%239e1e3b' stroke-opacity='.8' stroke-width='3'/%3E%3Cpath d='M4.5 30 Q126 31 237.8 30' stroke='%239e1e3b' stroke-opacity='.8' stroke-width='1'/%3E%3Cpath d='M20.0 12 Q126 9 246.4 12' stroke='%239e1e3b' stroke-opacity='.8' stroke-width='3'/%3E%3Cpath d='M17.6 8 Q126 6 229.0 6' stroke='%239e1e3b' stroke-opacity='.6' stroke-width='1'/%3E%3Cpath d='M13.5 41 Q126 39 239.2 42' stroke='%239e1e3b' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M20.1 15 Q126 16 243.2 16' stroke='%239e1e3b' stroke-opacity='.8' stroke-width='3'/%3E%3Cpath d='M29.3 36 Q126 37 229.2 35' stroke='%239e1e3b' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M15.2 4 Q126 5 224.6 4' stroke='%239e1e3b' stroke-opacity='.6' stroke-width='1'/%3E%3Cpath d='M24.5 41 Q126 42 232.2 40' stroke='%239e1e3b' stroke-opacity='.7' stroke-width='4'/%3E%3Cpath d='M27.4 13 Q126 10 231.0 12' stroke='%239e1e3b' stroke-opacity='.6' stroke-width='3'/%3E%3Cpath d='M22.5 41 Q126 39 243.2 40' stroke='%239e1e3b' stroke-opacity='.5' stroke-width='2'/%3E%3Cpath d='M9.7 11 Q126 13 238.8 10' stroke='%239e1e3b' stroke-opacity='.4' stroke-width='3'/%3E%3Cpath d='M10.4 13 Q126 14 246.0 12' stroke='%239e1e3b' stroke-opacity='.3' stroke-width='4'/%3E%3Cpath d='M11.6 22 Q126 18 252.4 23' stroke='%239e1e3b' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M23.8 32 Q126 34 234.6 31' stroke='%239e1e3b' stroke-opacity='.7' stroke-width='4'/%3E%3Cpath d='M15.8 32 Q126 32 247.6 33' stroke='%239e1e3b' stroke-opacity='.4' stroke-width='2'/%3E%3Cpath d='M23.1 31 Q126 33 230.2 33' stroke='%239e1e3b' stroke-opacity='.6' stroke-width='1'/%3E%3Cpath d='M28.9 40 Q126 41 232.8 39' stroke='%239e1e3b' stroke-opacity='.4' stroke-width='2'/%3E%3Cpath d='M10.0 34 Q126 30 233.4 35' stroke='%239e1e3b' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M26.0 9 Q126 9 240.6 8' stroke='%239e1e3b' stroke-opacity='.4' stroke-width='1'/%3E%3Cpath d='M18.9 20 Q126 17 240.2 19' stroke='%239e1e3b' stroke-opacity='.8' stroke-width='2'/%3E%3Cpath d='M20.3 21 Q126 18 244.8 23' stroke='%239e1e3b' stroke-opacity='.7' stroke-width='2'/%3E%3Cpath d='M27.5 41 Q126 43 233.2 41' stroke='%239e1e3b' stroke-opacity='.5' stroke-width='1'/%3E%3Cpath d='M20.5 41 Q126 39 239.2 40' stroke='%239e1e3b' stroke-opacity='.4' stroke-width='2'/%3E%3Cpath d='M19.6 38 Q126 37 237.0 37' stroke='%239e1e3b' stroke-opacity='.8' stroke-width='1'/%3E%3Cpath d='M7.8 29 Q126 27 240.4 31' stroke='%239e1e3b' stroke-opacity='.5' stroke-width='3'/%3E%3Cpath d='M27.4 13 Q126 15 232.0 15' stroke='%239e1e3b' stroke-opacity='.8' stroke-width='1'/%3E%3Cpath d='M17.3 36 Q126 34 239.2 37' stroke='%239e1e3b' stroke-opacity='.5' stroke-width='3'/%3E%3Cpath d='M9.6 27 Q126 29 236.6 26' stroke='%239e1e3b' stroke-opacity='.6' stroke-width='3'/%3E%3Cpath d='M12.6 24 Q126 22 235.4 23' stroke='%239e1e3b' stroke-opacity='.6' stroke-width='3'/%3E%3Cpath d='M19.3 36 Q126 32 232.2 34' stroke='%239e1e3b' stroke-opacity='.3' stroke-width='1'/%3E%3Cpath d='M16.8 29 Q126 25 244.4 31' stroke='%239e1e3b' stroke-opacity='.5' stroke-width='1'/%3E%3Cpath d='M30.0 9 Q126 9 241.6 7' stroke='%239e1e3b' stroke-opacity='.7' stroke-width='3'/%3E%3Cpath d='M20.2 28 Q126 30 243.0 27' stroke='%239e1e3b' stroke-opacity='.7' stroke-width='3'/%3E%3Cpath d='M18.2 39 Q126 41 244.4 37' stroke='%239e1e3b' stroke-opacity='.5' stroke-width='2'/%3E%3Cpath d='M20.6 19 Q126 21 232.6 20' stroke='%239e1e3b' stroke-opacity='.5' stroke-width='2'/%3E%3Cpath d='M9.3 10 Q126 10 238.2 9' stroke='%239e1e3b' stroke-opacity='.6' stroke-width='3'/%3E%3Cpath d='M14.2 18 Q126 16 239.0 17' stroke='%239e1e3b' stroke-opacity='.4' stroke-width='1'/%3E%3Cpath d='M22.0 37 Q126 36 226.6 39' stroke='%239e1e3b' stroke-opacity='.6' stroke-width='4'/%3E%3Cpath d='M5.8 17 Q126 17 248.4 17' stroke='%239e1e3b' stroke-opacity='.4' stroke-width='3'/%3E%3Cpath d='M20.6 19 Q126 19 243.6 17' stroke='%239e1e3b' stroke-opacity='.7' stroke-width='4'/%3E%3Cpath d='M17.2 39 Q126 41 240.4 37' stroke='%239e1e3b' stroke-opacity='.6' stroke-width='3'/%3E%3Cpath d='M16.9 40 Q126 36 243.8 38' stroke='%239e1e3b' stroke-opacity='.4' stroke-width='2'/%3E%3Cpath d='M26.0 37 Q126 33 237.6 37' stroke='%239e1e3b' stroke-opacity='.7' stroke-width='4'/%3E%3Cpath d='M31.5 41 Q126 41 227.2 43' stroke='%239e1e3b' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M9.4 33 Q126 30 241.0 34' stroke='%239e1e3b' stroke-opacity='.4' stroke-width='1'/%3E%3Cpath d='M20.8 3 Q126 3 240.0 5' stroke='%239e1e3b' stroke-opacity='.8' stroke-width='4'/%3E%3Cpath d='M13.6 22 Q126 23 240.4 20' stroke='%239e1e3b' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M15.3 36 Q126 35 227.2 36' stroke='%239e1e3b' stroke-opacity='.5' stroke-width='3'/%3E%3Cpath d='M18.2 7 Q126 3 240.4 5' stroke='%239e1e3b' stroke-opacity='.4' stroke-width='4'/%3E%3Cpath d='M4.2 18 Q126 17 234.0 18' stroke='%239e1e3b' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M13.4 13 Q126 10 233.0 12' stroke='%239e1e3b' stroke-opacity='.6' stroke-width='1'/%3E%3Cpath d='M4.2 28 Q126 29 237.0 28' stroke='%239e1e3b' stroke-opacity='.3' stroke-width='1'/%3E%3Cpath d='M26.4 33 Q126 30 242.0 33' stroke='%239e1e3b' stroke-opacity='.7' stroke-width='1'/%3E%3Cpath d='M15.7 11 Q126 10 243.8 10' stroke='%239e1e3b' stroke-opacity='.8' stroke-width='1'/%3E%3Cpath d='M27.9 6 Q126 6 231.8 7' stroke='%239e1e3b' stroke-opacity='.4' stroke-width='3'/%3E%3Cpath d='M16.6 38 Q126 39 234.0 39' stroke='%239e1e3b' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M2.0 23 Q126 22 242.0 24' stroke='%239e1e3b' stroke-opacity='.4' stroke-width='4'/%3E%3Cpath d='M31.2 7 Q126 5 236.4 6' stroke='%239e1e3b' stroke-opacity='.7' stroke-width='3'/%3E%3Cpath d='M13.2 28 Q126 28 243.0 26' stroke='%239e1e3b' stroke-opacity='.8' stroke-width='2'/%3E%3Cpath d='M12.6 19 Q126 21 242.6 17' stroke='%239e1e3b' stroke-opacity='.5' stroke-width='1'/%3E%3Cpath d='M16.3 21 Q126 18 239.8 23' stroke='%239e1e3b' stroke-opacity='.3' stroke-width='4'/%3E%3Cpath d='M8.6 27 Q126 23 248.6 25' stroke='%239e1e3b' stroke-opacity='.3' stroke-width='1'/%3E%3Cpath d='M14.2 18 Q126 14 240.0 18' stroke='%239e1e3b' stroke-opacity='.7' stroke-width='2'/%3E%3Cpath d='M16.3 36 Q126 34 242.2 34' stroke='%239e1e3b' stroke-opacity='.6' stroke-width='4'/%3E%3Cpath d='M20.0 34 Q126 35 237.4 32' stroke='%239e1e3b' stroke-opacity='.3' stroke-width='2'/%3E%3Cpath d='M23.2 42 Q126 43 243.6 40' stroke='%239e1e3b' stroke-opacity='.5' stroke-width='4'/%3E%3Cpath d='M22.6 27 Q126 29 251.6 25' stroke='%239e1e3b' stroke-opacity='.5' stroke-width='1'/%3E%3Cpath d='M1.0 23 Q126 25 245.0 25' stroke='%239e1e3b' stroke-opacity='.4' stroke-width='4'/%3E%3Cpath d='M21.6 38 Q126 40 238.0 40' stroke='%239e1e3b' stroke-opacity='.8' stroke-width='1'/%3E%3Cpath d='M15.8 43 Q126 44 230.0 44' stroke='%239e1e3b' stroke-opacity='.3' stroke-width='2'/%3E%3Cpath d='M10.2 18 Q126 16 233.0 20' stroke='%239e1e3b' stroke-opacity='.4' stroke-width='3'/%3E%3Cpath d='M15.8 17 Q126 14 242.4 16' stroke='%239e1e3b' stroke-opacity='.4' stroke-width='1'/%3E%3Cpath d='M16.6 8 Q126 10 235.0 7' stroke='%239e1e3b' stroke-opacity='.6' stroke-width='1'/%3E%3Cpath d='M15.6 38 Q126 39 226.0 39' stroke='%239e1e3b' stroke-opacity='.8' stroke-width='1'/%3E%3Cpath d='M11.6 19 Q126 20 242.6 20' stroke='%239e1e3b' stroke-opacity='.5' stroke-width='1'/%3E%3Cpath d='M9.4 33 Q126 29 232.0 31' stroke='%239e1e3b' stroke-opacity='.3' stroke-width='4'/%3E%3Cpath d='M12.5 41 Q126 43 232.2 42' stroke='%239e1e3b' stroke-opacity='.6' stroke-width='3'/%3E%3Cpath d='M7.7 11 Q126 11 234.8 13' stroke='%239e1e3b' stroke-opacity='.3' stroke-width='4'/%3E%3Cpath d='M19.8 43 Q126 40 231.0 44' stroke='%239e1e3b' stroke-opacity='.8' stroke-width='4'/%3E%3Cpath d='M12.0 37 Q126 38 231.6 39' stroke='%239e1e3b' stroke-opacity='.6' stroke-width='3'/%3E%3Cpath d='M17.5 5 Q126 1 225.2 7' stroke='%239e1e3b' stroke-opacity='.8' stroke-width='1'/%3E%3Cpath d='M22.9 20 Q126 17 243.2 22' stroke='%239e1e3b' stroke-opacity='.8' stroke-width='2'/%3E%3Cpath d='M19.0 37 Q126 39 242.6 38' stroke='%239e1e3b' stroke-opacity='.8' stroke-width='2'/%3E%3Cpath d='M23.0 34 Q126 35 243.4 33' stroke='%239e1e3b' stroke-opacity='.5' stroke-width='4'/%3E%3Cpath d='M21.2 18 Q126 16 235.0 18' stroke='%239e1e3b' stroke-opacity='.5' stroke-width='4'/%3E%3Cpath d='M10.3 25 Q126 23 234.8 23' stroke='%239e1e3b' stroke-opacity='.4' stroke-width='4'/%3E%3Cpath d='M26.4 33 Q126 32 248.0 34' stroke='%239e1e3b' stroke-opacity='.7' stroke-width='1'/%3E%3Cpath d='M13 38q90 -3 200 1' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M54 16q90 -3 192 0' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M45 14q90 -3 189 -2' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M35 45q90 -3 169 2' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M18 39q90 -3 165 -3' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M97 42q90 -3 126 -3' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M4 13q90 -3 229 -2' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M98 23q90 -3 128 0' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M66 2q90 -3 187 0' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M57 20q90 -3 177 -3' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M7 35q90 -3 157 -3' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M35 31q90 -3 196 -3' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M22 36q90 -3 152 -3' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M15 25q90 -3 142 -2' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M65 45q90 -3 179 1' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M67 34q90 -3 117 1' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M44 23q90 -3 184 -3' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M45 30q90 -3 182 -2' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M55 28q90 -3 144 1' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M71 35q90 -3 142 0' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M80 17q90 -3 112 -1' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M40 18q90 -3 150 2' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M80 11q90 -3 170 1' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M85 45q90 -3 87 -3' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M3 44q90 -3 222 0' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M36 3q90 -3 148 -2' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M2 30q90 -3 210 -2' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M94 22q90 -3 101 -1' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M38 45q90 -3 184 -3' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M38 40q90 -3 155 1' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M57 2q90 -3 193 -2' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M46 44q90 -3 199 1' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M93 27q90 -3 159 -3' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M96 40q90 -3 72 -2' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M83 4q90 -3 140 1' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M45 34q90 -3 151 2' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M46 16q90 -3 131 2' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M13 5q90 -3 231 0' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M48 24q90 -3 134 1' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M30 35q90 -3 139 2' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M7 37q90 -3 237 -1' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M60 7q90 -3 111 -1' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M99 39q90 -3 92 -2' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M60 41q90 -3 117 -1' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M71 38q90 -3 138 -1' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M70 31q90 -3 135 2' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M98 14q90 -3 143 2' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M18 13q90 -3 184 -2' stroke='%239e1e3b' stroke-width='.8' opacity='.1'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat;
+  --lsb-chosen: var(--ltb-selected-brush);
+  --lsb-ink: var(--ls-p-gothic-ink, #e4e3e3);
+  --lsb-halo: #ff8994;
+  --lsb-line: #00000000;
+  --lsb-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='48' viewBox='0 0 256 48' preserveAspectRatio='none'%3E%3Cg fill='none'%3E%3Cpath d='M19.8 14 Q126 15 229.6 12' stroke='%23361722' stroke-opacity='.5' stroke-width='3'/%3E%3Cpath d='M7.6 19 Q126 21 241.6 17' stroke='%23361722' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M22.3 10 Q126 10 246.2 12' stroke='%23361722' stroke-opacity='.4' stroke-width='2'/%3E%3Cpath d='M22.1 15 Q126 16 247.2 14' stroke='%23361722' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M5.1 15 Q126 15 239.2 17' stroke='%23361722' stroke-opacity='.8' stroke-width='3'/%3E%3Cpath d='M4.5 30 Q126 31 237.8 30' stroke='%23361722' stroke-opacity='.8' stroke-width='1'/%3E%3Cpath d='M20.0 12 Q126 9 246.4 12' stroke='%23361722' stroke-opacity='.8' stroke-width='3'/%3E%3Cpath d='M17.6 8 Q126 6 229.0 6' stroke='%23361722' stroke-opacity='.6' stroke-width='1'/%3E%3Cpath d='M13.5 41 Q126 39 239.2 42' stroke='%23361722' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M20.1 15 Q126 16 243.2 16' stroke='%23361722' stroke-opacity='.8' stroke-width='3'/%3E%3Cpath d='M29.3 36 Q126 37 229.2 35' stroke='%23361722' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M15.2 4 Q126 5 224.6 4' stroke='%23361722' stroke-opacity='.6' stroke-width='1'/%3E%3Cpath d='M24.5 41 Q126 42 232.2 40' stroke='%23361722' stroke-opacity='.7' stroke-width='4'/%3E%3Cpath d='M27.4 13 Q126 10 231.0 12' stroke='%23361722' stroke-opacity='.6' stroke-width='3'/%3E%3Cpath d='M22.5 41 Q126 39 243.2 40' stroke='%23361722' stroke-opacity='.5' stroke-width='2'/%3E%3Cpath d='M9.7 11 Q126 13 238.8 10' stroke='%23361722' stroke-opacity='.4' stroke-width='3'/%3E%3Cpath d='M10.4 13 Q126 14 246.0 12' stroke='%23361722' stroke-opacity='.3' stroke-width='4'/%3E%3Cpath d='M11.6 22 Q126 18 252.4 23' stroke='%23361722' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M23.8 32 Q126 34 234.6 31' stroke='%23361722' stroke-opacity='.7' stroke-width='4'/%3E%3Cpath d='M15.8 32 Q126 32 247.6 33' stroke='%23361722' stroke-opacity='.4' stroke-width='2'/%3E%3Cpath d='M23.1 31 Q126 33 230.2 33' stroke='%23361722' stroke-opacity='.6' stroke-width='1'/%3E%3Cpath d='M28.9 40 Q126 41 232.8 39' stroke='%23361722' stroke-opacity='.4' stroke-width='2'/%3E%3Cpath d='M10.0 34 Q126 30 233.4 35' stroke='%23361722' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M26.0 9 Q126 9 240.6 8' stroke='%23361722' stroke-opacity='.4' stroke-width='1'/%3E%3Cpath d='M18.9 20 Q126 17 240.2 19' stroke='%23361722' stroke-opacity='.8' stroke-width='2'/%3E%3Cpath d='M20.3 21 Q126 18 244.8 23' stroke='%23361722' stroke-opacity='.7' stroke-width='2'/%3E%3Cpath d='M27.5 41 Q126 43 233.2 41' stroke='%23361722' stroke-opacity='.5' stroke-width='1'/%3E%3Cpath d='M20.5 41 Q126 39 239.2 40' stroke='%23361722' stroke-opacity='.4' stroke-width='2'/%3E%3Cpath d='M19.6 38 Q126 37 237.0 37' stroke='%23361722' stroke-opacity='.8' stroke-width='1'/%3E%3Cpath d='M7.8 29 Q126 27 240.4 31' stroke='%23361722' stroke-opacity='.5' stroke-width='3'/%3E%3Cpath d='M27.4 13 Q126 15 232.0 15' stroke='%23361722' stroke-opacity='.8' stroke-width='1'/%3E%3Cpath d='M17.3 36 Q126 34 239.2 37' stroke='%23361722' stroke-opacity='.5' stroke-width='3'/%3E%3Cpath d='M9.6 27 Q126 29 236.6 26' stroke='%23361722' stroke-opacity='.6' stroke-width='3'/%3E%3Cpath d='M12.6 24 Q126 22 235.4 23' stroke='%23361722' stroke-opacity='.6' stroke-width='3'/%3E%3Cpath d='M19.3 36 Q126 32 232.2 34' stroke='%23361722' stroke-opacity='.3' stroke-width='1'/%3E%3Cpath d='M16.8 29 Q126 25 244.4 31' stroke='%23361722' stroke-opacity='.5' stroke-width='1'/%3E%3Cpath d='M30.0 9 Q126 9 241.6 7' stroke='%23361722' stroke-opacity='.7' stroke-width='3'/%3E%3Cpath d='M20.2 28 Q126 30 243.0 27' stroke='%23361722' stroke-opacity='.7' stroke-width='3'/%3E%3Cpath d='M18.2 39 Q126 41 244.4 37' stroke='%23361722' stroke-opacity='.5' stroke-width='2'/%3E%3Cpath d='M20.6 19 Q126 21 232.6 20' stroke='%23361722' stroke-opacity='.5' stroke-width='2'/%3E%3Cpath d='M9.3 10 Q126 10 238.2 9' stroke='%23361722' stroke-opacity='.6' stroke-width='3'/%3E%3Cpath d='M14.2 18 Q126 16 239.0 17' stroke='%23361722' stroke-opacity='.4' stroke-width='1'/%3E%3Cpath d='M22.0 37 Q126 36 226.6 39' stroke='%23361722' stroke-opacity='.6' stroke-width='4'/%3E%3Cpath d='M5.8 17 Q126 17 248.4 17' stroke='%23361722' stroke-opacity='.4' stroke-width='3'/%3E%3Cpath d='M20.6 19 Q126 19 243.6 17' stroke='%23361722' stroke-opacity='.7' stroke-width='4'/%3E%3Cpath d='M17.2 39 Q126 41 240.4 37' stroke='%23361722' stroke-opacity='.6' stroke-width='3'/%3E%3Cpath d='M16.9 40 Q126 36 243.8 38' stroke='%23361722' stroke-opacity='.4' stroke-width='2'/%3E%3Cpath d='M26.0 37 Q126 33 237.6 37' stroke='%23361722' stroke-opacity='.7' stroke-width='4'/%3E%3Cpath d='M31.5 41 Q126 41 227.2 43' stroke='%23361722' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M9.4 33 Q126 30 241.0 34' stroke='%23361722' stroke-opacity='.4' stroke-width='1'/%3E%3Cpath d='M20.8 3 Q126 3 240.0 5' stroke='%23361722' stroke-opacity='.8' stroke-width='4'/%3E%3Cpath d='M13.6 22 Q126 23 240.4 20' stroke='%23361722' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M15.3 36 Q126 35 227.2 36' stroke='%23361722' stroke-opacity='.5' stroke-width='3'/%3E%3Cpath d='M18.2 7 Q126 3 240.4 5' stroke='%23361722' stroke-opacity='.4' stroke-width='4'/%3E%3Cpath d='M4.2 18 Q126 17 234.0 18' stroke='%23361722' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M13.4 13 Q126 10 233.0 12' stroke='%23361722' stroke-opacity='.6' stroke-width='1'/%3E%3Cpath d='M4.2 28 Q126 29 237.0 28' stroke='%23361722' stroke-opacity='.3' stroke-width='1'/%3E%3Cpath d='M26.4 33 Q126 30 242.0 33' stroke='%23361722' stroke-opacity='.7' stroke-width='1'/%3E%3Cpath d='M15.7 11 Q126 10 243.8 10' stroke='%23361722' stroke-opacity='.8' stroke-width='1'/%3E%3Cpath d='M27.9 6 Q126 6 231.8 7' stroke='%23361722' stroke-opacity='.4' stroke-width='3'/%3E%3Cpath d='M16.6 38 Q126 39 234.0 39' stroke='%23361722' stroke-opacity='.3' stroke-width='3'/%3E%3Cpath d='M2.0 23 Q126 22 242.0 24' stroke='%23361722' stroke-opacity='.4' stroke-width='4'/%3E%3Cpath d='M31.2 7 Q126 5 236.4 6' stroke='%23361722' stroke-opacity='.7' stroke-width='3'/%3E%3Cpath d='M13.2 28 Q126 28 243.0 26' stroke='%23361722' stroke-opacity='.8' stroke-width='2'/%3E%3Cpath d='M12.6 19 Q126 21 242.6 17' stroke='%23361722' stroke-opacity='.5' stroke-width='1'/%3E%3Cpath d='M16.3 21 Q126 18 239.8 23' stroke='%23361722' stroke-opacity='.3' stroke-width='4'/%3E%3Cpath d='M8.6 27 Q126 23 248.6 25' stroke='%23361722' stroke-opacity='.3' stroke-width='1'/%3E%3Cpath d='M14.2 18 Q126 14 240.0 18' stroke='%23361722' stroke-opacity='.7' stroke-width='2'/%3E%3Cpath d='M16.3 36 Q126 34 242.2 34' stroke='%23361722' stroke-opacity='.6' stroke-width='4'/%3E%3Cpath d='M20.0 34 Q126 35 237.4 32' stroke='%23361722' stroke-opacity='.3' stroke-width='2'/%3E%3Cpath d='M23.2 42 Q126 43 243.6 40' stroke='%23361722' stroke-opacity='.5' stroke-width='4'/%3E%3Cpath d='M22.6 27 Q126 29 251.6 25' stroke='%23361722' stroke-opacity='.5' stroke-width='1'/%3E%3Cpath d='M1.0 23 Q126 25 245.0 25' stroke='%23361722' stroke-opacity='.4' stroke-width='4'/%3E%3Cpath d='M21.6 38 Q126 40 238.0 40' stroke='%23361722' stroke-opacity='.8' stroke-width='1'/%3E%3Cpath d='M15.8 43 Q126 44 230.0 44' stroke='%23361722' stroke-opacity='.3' stroke-width='2'/%3E%3Cpath d='M10.2 18 Q126 16 233.0 20' stroke='%23361722' stroke-opacity='.4' stroke-width='3'/%3E%3Cpath d='M15.8 17 Q126 14 242.4 16' stroke='%23361722' stroke-opacity='.4' stroke-width='1'/%3E%3Cpath d='M16.6 8 Q126 10 235.0 7' stroke='%23361722' stroke-opacity='.6' stroke-width='1'/%3E%3Cpath d='M15.6 38 Q126 39 226.0 39' stroke='%23361722' stroke-opacity='.8' stroke-width='1'/%3E%3Cpath d='M11.6 19 Q126 20 242.6 20' stroke='%23361722' stroke-opacity='.5' stroke-width='1'/%3E%3Cpath d='M9.4 33 Q126 29 232.0 31' stroke='%23361722' stroke-opacity='.3' stroke-width='4'/%3E%3Cpath d='M12.5 41 Q126 43 232.2 42' stroke='%23361722' stroke-opacity='.6' stroke-width='3'/%3E%3Cpath d='M7.7 11 Q126 11 234.8 13' stroke='%23361722' stroke-opacity='.3' stroke-width='4'/%3E%3Cpath d='M19.8 43 Q126 40 231.0 44' stroke='%23361722' stroke-opacity='.8' stroke-width='4'/%3E%3Cpath d='M12.0 37 Q126 38 231.6 39' stroke='%23361722' stroke-opacity='.6' stroke-width='3'/%3E%3Cpath d='M17.5 5 Q126 1 225.2 7' stroke='%23361722' stroke-opacity='.8' stroke-width='1'/%3E%3Cpath d='M22.9 20 Q126 17 243.2 22' stroke='%23361722' stroke-opacity='.8' stroke-width='2'/%3E%3Cpath d='M19.0 37 Q126 39 242.6 38' stroke='%23361722' stroke-opacity='.8' stroke-width='2'/%3E%3Cpath d='M23.0 34 Q126 35 243.4 33' stroke='%23361722' stroke-opacity='.5' stroke-width='4'/%3E%3Cpath d='M21.2 18 Q126 16 235.0 18' stroke='%23361722' stroke-opacity='.5' stroke-width='4'/%3E%3Cpath d='M10.3 25 Q126 23 234.8 23' stroke='%23361722' stroke-opacity='.4' stroke-width='4'/%3E%3Cpath d='M26.4 33 Q126 32 248.0 34' stroke='%23361722' stroke-opacity='.7' stroke-width='1'/%3E%3Cpath d='M13 38q90 -3 200 1' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M54 16q90 -3 192 0' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M45 14q90 -3 189 -2' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M35 45q90 -3 169 2' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M18 39q90 -3 165 -3' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M97 42q90 -3 126 -3' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M4 13q90 -3 229 -2' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M98 23q90 -3 128 0' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M66 2q90 -3 187 0' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M57 20q90 -3 177 -3' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M7 35q90 -3 157 -3' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M35 31q90 -3 196 -3' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M22 36q90 -3 152 -3' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M15 25q90 -3 142 -2' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M65 45q90 -3 179 1' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M67 34q90 -3 117 1' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M44 23q90 -3 184 -3' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M45 30q90 -3 182 -2' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M55 28q90 -3 144 1' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M71 35q90 -3 142 0' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M80 17q90 -3 112 -1' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M40 18q90 -3 150 2' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M80 11q90 -3 170 1' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M85 45q90 -3 87 -3' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M3 44q90 -3 222 0' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M36 3q90 -3 148 -2' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M2 30q90 -3 210 -2' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M94 22q90 -3 101 -1' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M38 45q90 -3 184 -3' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M38 40q90 -3 155 1' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M57 2q90 -3 193 -2' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M46 44q90 -3 199 1' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M93 27q90 -3 159 -3' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M96 40q90 -3 72 -2' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M83 4q90 -3 140 1' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M45 34q90 -3 151 2' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M46 16q90 -3 131 2' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M13 5q90 -3 231 0' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M48 24q90 -3 134 1' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M30 35q90 -3 139 2' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M7 37q90 -3 237 -1' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M60 7q90 -3 111 -1' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M99 39q90 -3 92 -2' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M60 41q90 -3 117 -1' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M71 38q90 -3 138 -1' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M70 31q90 -3 135 2' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M98 14q90 -3 143 2' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3Cpath d='M18 13q90 -3 184 -2' stroke='%23361722' stroke-width='.8' opacity='.1'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat;
+  --lsb-dim: var(--ls-p-gothic-muted, #b1afb9);
+  --lsb-faint: #00000000;
+}
+body[data-taskbar-theme="fantasy"] :is(#lichsoma-taskbar,#taskbar-system-menu-panel,#taskbar-player-list-panel,#taskbar-screen-panel,#context-menu.lichsoma-taskbar-context-menu,[id^="lichsoma-taskbar-tags-"]) {
+  --lsb-idle: #302d45;
+  --lsb-over: #3d4a5c;
+  --lsb-chosen: #204950;
+  --lsb-ink: var(--ls-p-fantasy-ink, #ece8f7);
+  --lsb-halo: var(--ls-p-fantasy-accent, #84ecdd);
+  --lsb-line: var(--ls-p-fantasy-line, #686487);
+  --lsb-off: #1d1930;
+  --lsb-dim: var(--ls-p-fantasy-muted, #c1b9d3);
+  --lsb-faint: var(--ls-p-fantasy-line, #686487);
+}
+@layer reset {
+  :is(body[data-taskbar-theme="simple-dark"],
+    body[data-taskbar-theme="simple-light"], body[data-taskbar-theme="detective"], body[data-taskbar-theme="neon"],
+    body[data-taskbar-theme="terminal-green"],
+    body[data-taskbar-theme="terminal-red"],
+    body[data-taskbar-theme="orbital"],
+    body[data-taskbar-theme="gothic-horror"],
+    body[data-taskbar-theme="fantasy"]) :is(#lichsoma-taskbar,#taskbar-system-menu-panel,#taskbar-player-list-panel,#taskbar-screen-panel,#context-menu.lichsoma-taskbar-context-menu,[id^="lichsoma-taskbar-tags-"]) {
+    & :is(button,a.button,.ui-control,.header-control,nav.tabs [data-tab],[role=tab],.taskbar-window-btn,.system-menu-btn,.system-menu-favorite-item):not(.lp-templates button,.lp-person,.lp-brand,.lp-face,.lp-pin,.lp-map-pin,.lp-scene-card,.lp-portrait,.lp-image,.lp-marker,.lp-card,.ldc-ticket,.macro,.folder-header,.actor-portrait,.portrait,.stage-character,.item-image,.color-picker,.file,.editor-content *,[contenteditable=true] *) {
+      --lsb-filter: initial;
+      --lsb-fill: var(--lsb-idle);
+      --lsb-glow: 0%;
+      --lsb-text: var(--lsb-ink);
+      --lsb-edge: var(--lsb-line);
+      &:where(.header-control,.icon,.taskbar-icon-btn,.taskbar-show-hotbar-btn,.player-list-toggle,.system-menu-btn,.system-menu-favorite-item,.page-heading) {
+        --lsb-fill: transparent;
+        --lsb-edge: transparent;
+      }
+      &:where(.default,[autofocus],.lp-primary,.primary) { --lsb-glow: 56%; }
+      &:where(.active,.is-active,.selected,[aria-pressed=true],[aria-selected=true],[aria-current=true],:where(li.active) > .page-heading,[aria-current=page],.is-selected) {
+        --lsb-fill: var(--lsb-chosen);
+        --lsb-glow: 36%;
+      }
+      &:hover:not(:disabled,[disabled],[aria-disabled=true],.disabled) {
+        --lsb-fill: var(--lsb-over);
+        --lsb-glow: 44%;
+      }
+      &:focus-visible:not([aria-disabled=true],.disabled) { --lsb-glow: 78%; }
+      &:is(:disabled,[disabled],[aria-disabled=true],.disabled) {
+        --lsb-fill: var(--lsb-off);
+        --lsb-text: var(--lsb-dim);
+        --lsb-edge: var(--lsb-faint);
+        --lsb-glow: 0%;
+        opacity: 1 !important;
+        --lsb-filter: none;
+        cursor: not-allowed !important;
+      }
+      &, &:is(:hover,:focus,:focus-visible,:active,.active,.selected,[aria-current=true],[aria-pressed=true],:disabled,[aria-disabled=true],.disabled) {
+        background: var(--lsb-fill) !important;
+        border-color: var(--lsb-edge) !important;
+        color: var(--lsb-text) !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+        outline: none !important;
+        filter: var(--lsb-filter, drop-shadow(0 0 4px color-mix(in srgb,var(--lsb-halo) var(--lsb-glow),transparent))) !important;
+        transition: background-color .14s, color .14s, filter .14s;
+      }
+      @media (forced-colors: active) { &:focus-visible { outline: 2px solid Highlight !important; } }
+    }
+  }
+}
+
+body[data-taskbar-theme="simple-light"] #lichsoma-taskbar {
+  box-shadow: 0 -1px 8px rgba(0, 0, 0, 0.23);
+}
+
+body:is([data-taskbar-theme="fantasy"], [data-taskbar-theme="orbital"]) #lichsoma-taskbar {
+  box-shadow: 0 -1px 8px rgba(0, 0, 0, 0.30);
+}
+
+body[data-taskbar-theme="gothic-horror"] #lichsoma-taskbar {
+  background-image: linear-gradient(90deg, #07050c63, transparent 24% 76%, #07050c63);
+}
+
+/* Flat taskbar tabs retain a visible boundary over the taskbar. */
+body[data-taskbar-theme=gothic-horror] #lichsoma-taskbar .taskbar-window-btn {
+  --lsb-idle:#292731; --lsb-line:#78344a; --lsb-chosen:var(--ltb-selected-brush); --lsb-over:#9e1e3b; --lsb-off:#361722;
+}
+body[data-taskbar-theme=fantasy] #lichsoma-taskbar .taskbar-window-btn { --lsb-line:var(--ls-p-fantasy-line, #686487); }
+@layer reset {
+ body[data-taskbar-theme] #lichsoma-taskbar :is(.taskbar-icon-btn,.taskbar-show-hotbar-btn):not(.taskbar-window-btn) {
+   --lsb-fill:transparent !important; --lsb-edge:transparent !important;
+   &:hover:not(:disabled,[aria-disabled=true],.disabled) { --lsb-text:var(--lsb-halo); }
+ }
+ body[data-taskbar-theme] #lichsoma-taskbar .taskbar-icon-btn:is(:hover,:focus-visible):not(:disabled,[aria-disabled=true],.disabled) {
+   --lsb-text:var(--lsb-halo) !important;
+ }
+}
+
+body[data-taskbar-theme="detective"] {
+  --ltb-bg: var(--taskbar-color, #c9b999);
+  --ltb-control: #e7dbc0;
+  --ltb-text: var(--ls-p-detective-ink, #202d40);
+  --ltb-muted: #54493f;
+  --ltb-border: var(--ls-p-detective-line, #ab9876);
+  --ltb-hover: #dccbaa;
+  --ltb-active: #d6bf96;
+  --ltb-accent: var(--ls-p-detective-accent, #883529);
+  --ltb-success: #33624e;
+  --ltb-danger: #922c29;
+  --ltb-font: var(--font-primary, Arial, sans-serif);
+}
+body[data-taskbar-theme="neon"] {
+  --ltb-bg: var(--taskbar-color, #1d1036);
+  --ltb-control: #30214a;
+  --ltb-text: var(--ls-p-neon-ink, #f6efff);
+  --ltb-muted: var(--ls-p-neon-muted, #c6b7dc);
+  --ltb-border: var(--ls-p-neon-line, #70528c);
+  --ltb-hover: #42265d;
+  --ltb-active: #542266;
+  --ltb-accent: var(--ls-p-neon-accent, #61f4ff);
+  --ltb-success: #79efca;
+  --ltb-danger: #ff8ca8;
+  --ltb-font: var(--font-primary, Arial, sans-serif);
+}
+body[data-taskbar-theme="detective"] #taskbar-screen-panel {
+  --taskbar-screen-grid-color: rgba(80, 89, 103, 0.22);
+  --taskbar-screen-grid-emphasis-color: rgba(80, 89, 103, 0.38);
+}
+body[data-taskbar-theme="neon"] #taskbar-screen-panel {
+  --taskbar-screen-grid-color: rgba(80, 89, 103, 0.22);
+  --taskbar-screen-grid-emphasis-color: rgba(80, 89, 103, 0.38);
+}
+body[data-taskbar-theme="detective"] #lichsoma-taskbar { color-scheme: light; }
+body[data-taskbar-theme="detective"] #lichsoma-taskbar .taskbar-logo { filter: brightness(0); }
+
+body[data-taskbar-theme="detective"] :is(#lichsoma-taskbar,#taskbar-system-menu-panel,#taskbar-player-list-panel,#taskbar-screen-panel,#context-menu.lichsoma-taskbar-context-menu,[id^="lichsoma-taskbar-tags-"]) {
+  --lsb-idle: #e7dbc0;
+  --lsb-over: #dccbaa;
+  --lsb-chosen: #d6bf96;
+  --lsb-ink: var(--ls-p-detective-ink, #202d40);
+  --lsb-halo: var(--ls-p-detective-accent, #883529);
+  --lsb-line: var(--ls-p-detective-line, #ab9876);
+  --lsb-off: var(--ls-p-detective-panel, #f6efdc);
+  --lsb-dim: #54493f;
+  --lsb-faint: var(--ls-p-detective-line, #ab9876);
+}
+body[data-taskbar-theme="neon"] :is(#lichsoma-taskbar,#taskbar-system-menu-panel,#taskbar-player-list-panel,#taskbar-screen-panel,#context-menu.lichsoma-taskbar-context-menu,[id^="lichsoma-taskbar-tags-"]) {
+  --lsb-idle: #30214a;
+  --lsb-over: #42265d;
+  --lsb-chosen: #542266;
+  --lsb-ink: var(--ls-p-neon-ink, #f6efff);
+  --lsb-halo: var(--ls-p-neon-accent, #61f4ff);
+  --lsb-line: var(--ls-p-neon-line, #70528c);
+  --lsb-off: var(--ls-p-neon-panel, #1a1231);
+  --lsb-dim: var(--ls-p-neon-muted, #c6b7dc);
+  --lsb-faint: var(--ls-p-neon-line, #70528c);
+}
+body[data-taskbar-theme="detective"] #lichsoma-taskbar {
+  box-shadow: 0 -1px 8px rgba(0, 0, 0, 0.23);
+}
+body[data-taskbar-theme="neon"] #lichsoma-taskbar {
+  box-shadow: 0 -1px 8px rgba(0, 0, 0, 0.23);
+}
+
+/* User webfont rules target these labels directly and win over theme defaults. */
+body[data-taskbar-theme] #lichsoma-taskbar {
+  font-family:var(--ls-ui-body,var(--ltb-font,sans-serif));
+  & :is(.taskbar-datetime-line,.stat-value) {
+    font-family:var(--ltb-display,var(--ls-ui-number,var(--ltb-font,sans-serif)));
+    font-variant-numeric:tabular-nums;
+  }
+}
+
+/* Local display faces for standalone installs. Keep script coverage in sync across packages. */
+@font-face {
+  font-family:LSNeon; src:url("../fonts/theme-display/gugi.ttf") format("truetype");
+  font-weight:700; font-display:swap; unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3;
+}
+@font-face {
+  font-family:LSNeon; src:url("../fonts/theme-display/audiowide.ttf") format("truetype");
+  font-weight:700; font-display:swap; unicode-range:U+0020-002F,U+0040-00FF;
+}
+@font-face {
+  font-family:LSNeon; src:url("../fonts/theme-display/orbitron.ttf") format("truetype");
+  font-weight:700; font-display:swap; unicode-range:U+0030-003F;
+}
+@font-face {
+  font-family:LSNeon; src:url("../fonts/theme-display/mochiypopone.ttf") format("truetype");
+  font-weight:700; font-display:swap; unicode-range:U+3000-30FF,U+31F0-31FF,U+3400-9FFF,U+F900-FAFF,U+FF00-FFEF;
+}
+@font-face {
+  font-family:LSConsole; src:url("../fonts/theme-display/dohyeon.ttf") format("truetype");
+  font-weight:700; font-display:swap; unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3;
+}
+@font-face {
+  font-family:LSConsole; src:url("../fonts/theme-display/oxanium.ttf") format("truetype");
+  font-weight:700; font-display:swap; unicode-range:U+0020-00FF;
+}
+@font-face {
+  font-family:LSConsole; src:url("../fonts/theme-display/mplus1p.ttf") format("truetype");
+  font-weight:700; font-display:swap; unicode-range:U+3000-30FF,U+31F0-31FF,U+3400-9FFF,U+F900-FAFF,U+FF00-FFEF;
+}
+
+body[data-taskbar-theme=neon] {--ltb-display:var(--ls-font-neon, LSNeon),var(--ltb-font,sans-serif)}
+body[data-taskbar-theme=orbital] {--ltb-display:var(--ls-font-orbital, LSConsole),var(--ltb-font,sans-serif)}
+body[data-taskbar-theme=detective] {--ltb-display:var(--ls-font-detective, LSDetective),var(--ltb-font,sans-serif)}
+body:is([data-taskbar-theme=neon],[data-taskbar-theme=orbital],[data-taskbar-theme=detective]) :is(.taskbar-window-btn .window-name,.player-list-title,.tags-dialog-title) {
+  font-family:var(--ltb-display);
+}
+
+@font-face {
+  font-family:LSDetective; src:url("../fonts/theme-display/blackhansans.ttf") format("truetype");
+  font-weight:700; font-display:swap; unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3;
+}
+@font-face {
+  font-family:LSDetective; src:url("../fonts/theme-display/oswald.ttf") format("truetype");
+  font-weight:700; font-display:swap; unicode-range:U+0020-00FF;
+}
+@font-face {
+  font-family:LSDetective; src:url("../fonts/theme-display/delagothicone.ttf") format("truetype");
+  font-weight:700; font-display:swap; unicode-range:U+3000-30FF,U+31F0-31FF,U+3400-9FFF,U+F900-FAFF,U+FF00-FFEF;
+}
+
+body[data-taskbar-theme=fantasy] {--ltb-display:var(--ls-font-fantasy, LSAstral), var(--ls-astral-han, LSAstralKR),var(--ltb-font,sans-serif)}
+
+/* Detective • aged paper, behind content and controls. */
+body[data-taskbar-theme=detective] :is(#lichsoma-taskbar,#taskbar-system-menu-panel,#taskbar-player-list-panel,#taskbar-screen-panel) {background-image:linear-gradient(#c9b999cc,#c9b999cc),url("./paper/casefile.svg");background-size:cover;background-position:center;}

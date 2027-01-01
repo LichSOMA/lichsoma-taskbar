@@ -1,3 +1,4 @@
+/* !important 유지 사유 — 숨김·비활성 등 조건부 UI 상태 유지 */
 /* 시스템 메뉴 패널 */
 .taskbar-system-menu-panel {
   position: fixed;
@@ -5,7 +6,7 @@
   left: 10px;
   width: 460px;
   height: 500px;
-  background-color: var(--taskbar-color, #0B0A13);
+  background-color: var(--taskbar-color, #090810);
   opacity: var(--taskbar-opacity, 1);
   border: 0px solid rgba(255, 255, 255, 0.2);
   border-radius: 0px;
@@ -76,7 +77,7 @@
   border-radius: 4px;
   transition: background 0.2s;
   position: relative;
-  cursor: default !important;
+  cursor: default;
 }
 
 .system-menu-favorite-item:hover {
@@ -107,7 +108,7 @@
   padding: 4px;
   flex-shrink: 0;
   transition: color 0.2s, transform 0.2s;
-  cursor: default !important;
+  cursor: default;
 }
 
 .system-menu-favorite-item .favorite-star:hover {
@@ -167,7 +168,7 @@
   transition: all 0.2s;
   text-align: center;
   white-space: nowrap;
-  cursor: default !important;
+  cursor: default;
   min-width: 0;
 }
 
@@ -215,7 +216,7 @@
   background: rgba(255, 255, 255, 0.05);
   border-radius: 4px;
   transition: background 0.2s;
-  cursor: default !important;
+  cursor: default;
 }
 
 .system-menu-search-item:hover {
@@ -255,7 +256,7 @@
   padding: 4px;
   flex-shrink: 0;
   transition: color 0.2s;
-  cursor: default !important;
+  cursor: default;
 }
 
 .system-menu-search-item .favorite-toggle:hover {
@@ -288,7 +289,7 @@
   font-size: 12px;
   border-radius: 4px;
   text-align: left;
-  cursor: default !important;
+  cursor: default;
 }
 
 .system-menu-btn:last-child {

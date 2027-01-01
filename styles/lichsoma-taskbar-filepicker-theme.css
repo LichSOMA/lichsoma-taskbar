@@ -3,12 +3,36 @@
 body[data-taskbar-theme] .lichsoma-taskbar-filepicker {
   --ltb-input-value: var(--ltb-text, #e8e5df);
   --ltb-input-placeholder: #9b939f;
+  & nav.sheet-tabs.tabs {
+    gap: 2px;
+    padding-inline: 6px;
+    flex-wrap: wrap;
+    border-color: var(--ltb-border);
+    & > [data-tab] {
+      padding-inline: 8px;
+      background: transparent;
+      text-shadow: none;
+      color: var(--ltb-muted);
+      &:is(.active,[aria-selected=true]) {
+        color: var(--ltb-accent);
+        box-shadow: inset 0 -2px currentColor;
+        &:is(body[data-taskbar-theme="gothic-horror"] *) {
+          background: var(--ltb-selected-brush);
+          background-size: 108% 100%;
+          color: var(--ltb-text);
+          box-shadow: none;
+        }
+      }
+      &:is(:hover,:focus-visible) { color: var(--ltb-text); }
+      &:focus-visible { outline: 1px solid var(--ltb-accent); outline-offset: -2px; }
+    }
+  }
 }
 body[data-taskbar-theme="simple-light"] .lichsoma-taskbar-filepicker {
   --ltb-input-value: #171b24;
   --ltb-input-placeholder: #55566c;
 }
-body[data-taskbar-theme="retro-terminal"] .lichsoma-taskbar-filepicker {
+body[data-taskbar-theme="terminal-green"] .lichsoma-taskbar-filepicker {
   --ltb-input-placeholder: #5b9f83;
 }
 body[data-taskbar-theme="terminal-red"] .lichsoma-taskbar-filepicker {
@@ -46,7 +70,7 @@ body[data-taskbar-theme] .lichsoma-taskbar-filepicker :is(button, a.button, inpu
   --checkbox-checked-color: var(--ltb-accent, #f0e4c8);
   --checkbox-unchecked-color: var(--ltb-muted, #a6a0ae);
   --checkbox-background-color: var(--ltb-muted, #a6a0ae);
-  --checkbox-checkmark-color: var(--ltb-bg, #0b0a13);
+  --checkbox-checkmark-color: var(--ltb-bg, #090810);
   --control-bg-color: var(--ltb-control, #29252e);
   --control-icon-color: var(--ltb-text, #e8e5df);
   --control-border-color: var(--ltb-border, #59535f);
@@ -59,7 +83,7 @@ body[data-taskbar-theme] .lichsoma-taskbar-filepicker :is(button, a.button, inpu
 }
 
 body[data-taskbar-theme] .lichsoma-taskbar-filepicker {
-  background: color-mix(in srgb, var(--taskbar-color, #0b0a13) calc(var(--taskbar-opacity, 0.9) * 100%), transparent);
+  background: color-mix(in srgb, var(--taskbar-color, #090810) calc(var(--taskbar-opacity, 0.9) * 100%), transparent);
   color: var(--color-text-primary);
   border-color: var(--ltb-border, #59535f);
   font-family: var(--ltb-font, var(--font-primary, Arial, sans-serif));
@@ -144,4 +168,21 @@ body[data-taskbar-theme] .lichsoma-taskbar-filepicker :is(button, a.button):is(.
 body[data-taskbar-theme] .lichsoma-taskbar-filepicker :is(button, a.button):is(.plain, .inline-control, .header-control):not(:disabled, [aria-disabled="true"]):focus-visible {
   outline: 1px solid var(--ltb-accent, #f0e4c8);
   outline-offset: 2px;
+}
+
+body[data-taskbar-theme="orbital"] .lichsoma-taskbar-filepicker {
+  --ltb-input-placeholder: var(--ltb-muted);
+  color-scheme: dark;
+}
+
+body[data-taskbar-theme="detective"] .lichsoma-taskbar-filepicker {
+  --ltb-input-value: var(--ls-p-detective-ink, #202d40);
+  --ltb-input-placeholder: var(--ls-p-detective-muted, #625748);
+}
+body[data-taskbar-theme="neon"] .lichsoma-taskbar-filepicker {
+  --ltb-input-value: var(--ls-p-neon-ink, #f6efff);
+  --ltb-input-placeholder: var(--ls-p-neon-muted, #c6b7dc);
+}
+body[data-taskbar-theme="detective"] .lichsoma-taskbar-filepicker {
+  color-scheme: light;
 }

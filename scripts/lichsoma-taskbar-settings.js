@@ -1,3 +1,4 @@
+import {startIconPicker} from './lichsoma-taskbar-symbols.js';
 import {getTaskbarAppearanceSetting, setTaskbarAppearanceSetting, APPEARANCE_DEFAULTS} from './lichsoma-taskbar-appearance-storage.js';
 // LichSOMA's Taskbar - Settings Form
 import {getTaskbarTheme, getInheritedSpeakerTheme, TASKBAR_THEMES, TASKBAR_THEME_PRESETS, TASKBAR_THEME_APPLIED} from './lichsoma-taskbar-theme.js';
@@ -8,6 +9,7 @@ const DialogV2 = window.LichsomaTaskbarCompat?.DialogV2 ?? foundry?.applications
 // 커스텀 설정 다이얼로그 (DialogV2)
 window.TaskbarSettingsForm = class TaskbarSettingsForm extends DialogV2 {
   /** @inheritDoc */
+  // Never mutate DialogV2.DEFAULT_OPTIONS: other dialogs inherit those defaults.
   static DEFAULT_OPTIONS = foundry.utils.mergeObject(super.DEFAULT_OPTIONS, {
     id: "lichsoma-taskbar-settings",
     position: {width:600, height:'auto'},
@@ -15,7 +17,7 @@ window.TaskbarSettingsForm = class TaskbarSettingsForm extends DialogV2 {
       title: "Taskbar.SettingsFormTitle",
       resizable: true
     }
-  });
+  }, {inplace: false});
 
   constructor(options = {}) {
     const inherited = getInheritedSpeakerTheme();
@@ -44,6 +46,7 @@ window.TaskbarSettingsForm = class TaskbarSettingsForm extends DialogV2 {
           <input type="number" name="opacityNumber" min="0" max="100" step="5" value="${opacity}">
         </div>
       </div>
+      <div class="ltb-start-picker"></div>
       <div class="form-group">
         <label>${game.i18n.localize('Taskbar.Webfont.Name')}</label>
         <div class="form-fields"><button type="button" class="edit-webfont"><i class="fa-solid fa-font"></i> ${game.i18n.localize('Taskbar.Webfont.Edit')}</button></div>
@@ -68,9 +71,11 @@ window.TaskbarSettingsForm = class TaskbarSettingsForm extends DialogV2 {
             const opacityRaw = el.querySelector('input[name="opacity"]')?.value ?? opacity;
             const opacityValue = Number(opacityRaw);
 
+            const symbol = el.querySelector('input[name="startSymbol"]:checked');
+            if (symbol) await setTaskbarAppearanceSetting("startSymbol", symbol.value);
             const themeValue = el.querySelector('[name="theme"]')?.value;
             if (!getInheritedSpeakerTheme()) {
-              await setTaskbarAppearanceSetting("theme", Object.hasOwn(TASKBAR_THEMES, themeValue) ? themeValue : 'dark-simple');
+              await setTaskbarAppearanceSetting("theme", Object.hasOwn(TASKBAR_THEMES, themeValue) ? themeValue : 'simple-dark');
               await setTaskbarAppearanceSetting("taskbarColor", colorValue);
             }
             await setTaskbarAppearanceSetting("taskbarOpacity", Number.isFinite(opacityValue) ? opacityValue : opacity);
@@ -92,7 +97,7 @@ window.TaskbarSettingsForm = class TaskbarSettingsForm extends DialogV2 {
             });
             if (!confirmed) return;
 
-            for (const key of ['theme', 'taskbarColor', 'taskbarOpacity', 'taskbarWebfontCSS']) {
+            for (const key of ['theme', 'taskbarColor', 'taskbarOpacity', 'taskbarWebfontCSS', 'startSymbol']) {
               if (getInheritedSpeakerTheme() && ['theme', 'taskbarColor'].includes(key)) continue;
               await setTaskbarAppearanceSetting(key, APPEARANCE_DEFAULTS[key]);
             }
@@ -115,6 +120,8 @@ window.TaskbarSettingsForm = class TaskbarSettingsForm extends DialogV2 {
     super._onRender(...args);
 
     const root = this.element;
+    // DialogV2 strips inline SVG from content. Only render our bundled symbols.
+    root.querySelector('.ltb-start-picker').innerHTML = startIconPicker(getTaskbarAppearanceSetting('startSymbol'));
     const color = root.querySelector('input[name="color"]');
     const colorText = root.querySelector('input[name="colorText"]');
     const opacity = root.querySelector('input[name="opacity"]');

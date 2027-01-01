@@ -1,9 +1,10 @@
+/* !important 유지 사유 — 숨김·비활성 등 조건부 UI 상태 유지 / FVTT에서 단독 해제 시 계산값 변화 */
 /* LichSOMA's Taskbar Styles */
 
 /* CSS 변수 기본값 */
 :root {
   --taskbar-height: 45px;
-  --taskbar-color: #0B0A13;
+  --taskbar-color: #090810;
   --taskbar-opacity: 0.9;
 }
 
@@ -14,12 +15,12 @@
 
 /* 인터페이스 높이 조정 - 작업표시줄 영역 제외 */
 #interface {
-  height: calc(100% - var(--taskbar-height) - 4px) !important;
+  height: calc(100% - var(--taskbar-height) - 4px);
 }
 
 /* 인터페이스 하단 여백 확보 */
 #ui-bottom {
-  bottom: var(--taskbar-height) !important;
+  bottom: var(--taskbar-height);
 }
 
 /* 작업표시줄 스타일 */
@@ -134,7 +135,7 @@
   transition: all 0.3s;
   font-size: 14px;
   padding: 0;
-  cursor: default !important;
+  cursor: default;
 }
 
 .taskbar-scroll-btn:hover {
@@ -233,21 +234,25 @@
   height: 32px;
   filter: brightness(0) invert(1);
   transition: filter 0.2s;
-  cursor: default !important;
+  cursor: default;
 }
 
-.taskbar-logo:is(:hover, .active) {
-  filter: brightness(0) saturate(100%) invert(66%) sepia(94%) saturate(1000%) hue-rotate(0deg) brightness(104%) contrast(101%);
+body[data-taskbar-theme] #lichsoma-taskbar .taskbar-logo:is(:hover, .active) {
+  color: var(--ltb-accent, #ffbb00);
+  content: linear-gradient(currentColor, currentColor);
+  mask: var(--ltb-logo-mask) center / contain no-repeat;
+  filter: none;
+  transition: none;
 }
 
 /* 아이콘 버튼 스타일 */
 .taskbar-icon-btn {
   width: 20px;
   height: 32px;
-  background: none !important;
+  background: none;
   border: none !important;
-  outline: none !important;
-  box-shadow: none !important;
+  outline: none;
+  box-shadow: none;
   color: var(--ltb-text, rgba(255, 255, 255, 0.9));
   transition: color 0.2s;
   display: flex;
@@ -255,7 +260,7 @@
   justify-content: center;
   font-size: 18px;
   padding: 0px;
-  cursor: default !important;
+  cursor: default;
 }
 
 /* The base rule already resets button chrome for every state. */
@@ -326,7 +331,7 @@
   background: rgba(255, 255, 255, 0.1);
   border-left: 1px solid rgba(255, 255, 255, 0.2);
   transition: background 0.2s;
-  cursor: default !important;
+  cursor: default;
 }
 
 .taskbar-show-desktop:hover {
@@ -343,18 +348,24 @@
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 0px;
   color: var(--ltb-text, rgba(255, 255, 255, 0.9));
-  transition: all 0.2s;
+  box-shadow: none;
+  transition: background-color .15s, border-color .15s, color .15s;
   white-space: nowrap;
   font-size: 13px;
   max-width: 180px;
   height: 32px;
   min-height: 32px;
-  cursor: default !important;
+  cursor: default;
 }
 
 .taskbar-window-btn.dragging {
   opacity: 0.5;
   transform: scale(0.95);
+}
+
+.taskbar-window-btn[aria-current="true"] {
+  background: rgba(255, 255, 255, 0.19);
+  border-color: rgba(255, 255, 255, 0.34);
 }
 
 .taskbar-window-btn:hover {
@@ -391,7 +402,7 @@
   left: 55px;
   width: 200px;
   max-height: 500px;
-  background-color: var(--taskbar-color, #0B0A13);
+  background-color: var(--taskbar-color, #090810);
   opacity: var(--taskbar-opacity, 1);
   border: 0px solid rgba(255, 255, 255, 0.2);
   border-radius: 0px;
@@ -431,7 +442,7 @@
   font-size: 12px;
   align-items: center;
   transition: color 0.2s;
-  cursor: default !important;
+  cursor: default;
 }
 
 .toggle-offline-btn:hover {
@@ -523,44 +534,135 @@
   flex-shrink: 0;
 }
 
-/* 핫바 */
+/* Native hotbar geometry belongs to Taskbar; color comes from core/theme tokens. */
 #hotbar {
-  margin: 0 0 5px !important;
+  margin: 0 0 5px;
 }
 
-/* 핫바 보이기 버튼 */
+#hotbar.lichsoma-taskbar-hotbar {
+  --taskbar-hotbar-control-size: 24px;
+}
+
+#hotbar.taskbar-hotbar-hide-keys #action-bar .slot .key {
+  display: none;
+}
+
+#hotbar.lichsoma-taskbar-hotbar .hotbar-controls,
+#hotbar.lichsoma-taskbar-hotbar #hotbar-controls-right > div.flexcol {
+  justify-content: center;
+  gap: 4px;
+}
+
+#hotbar.lichsoma-taskbar-hotbar .hotbar-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 var(--taskbar-hotbar-control-size);
+  width: var(--taskbar-hotbar-control-size);
+  height: var(--taskbar-hotbar-control-size);
+  min-width: var(--taskbar-hotbar-control-size);
+  min-height: var(--taskbar-hotbar-control-size);
+  padding: 0;
+  border-radius: 4px;
+  line-height: 1;
+  font-size: 12px;
+}
+
+/* A single page control groups its number and arrows, preserving row alignment. */
+#hotbar.lichsoma-taskbar-hotbar #hotbar-page-controls {
+  display: grid;
+  grid-template-columns: repeat(2, var(--taskbar-hotbar-control-size));
+  grid-template-rows: repeat(2, var(--taskbar-hotbar-control-size));
+  align-self: center;
+  align-content: center;
+  align-items: center;
+  justify-content: initial;
+  gap: 4px 0;
+  border-radius: 4px;
+  outline: 1px solid var(--control-border-color, var(--color-border-light-primary, var(--color-cool-4)));
+  background: var(--control-bg-color, var(--color-cool-5-75));
+}
+
+#hotbar.lichsoma-taskbar-hotbar #hotbar-page-controls:focus-within {
+  outline-color: var(--control-hover-border-color, var(--color-border-highlight, var(--color-warm-1)));
+}
+
+#hotbar.lichsoma-taskbar-hotbar #hotbar-page-controls .hotbar-page-control {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+#hotbar.lichsoma-taskbar-hotbar #hotbar-page-controls .page-next {
+  grid-column: 2;
+  grid-row: 1;
+  border-radius: 0 4px 0 0;
+}
+
+#hotbar.lichsoma-taskbar-hotbar #hotbar-page-controls .page-prev {
+  grid-column: 2;
+  grid-row: 2;
+  border-radius: 0 0 4px 0;
+}
+
+#hotbar.lichsoma-taskbar-hotbar #hotbar-page-controls .hotbar-page-control::before {
+  transform: none;
+  font-size: 11px;
+  line-height: 1;
+}
+
+#hotbar.lichsoma-taskbar-hotbar #hotbar-page-controls .hotbar-page-number {
+  position: static;
+  display: grid;
+  place-items: center;
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  width: var(--taskbar-hotbar-control-size);
+  height: 100%;
+  margin: 0;
+  border-inline-end: 1px solid var(--control-border-color, var(--color-border-light-primary, var(--color-cool-4)));
+  line-height: 1;
+  color: var(--color-text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
 .taskbar-show-hotbar-btn {
   position: absolute;
-  bottom: -10px;
+  bottom: -4px;
   left: 50%;
   transform: translateX(-50%);
-  padding: 0px;
-  background: none;
-  border: none;
-  color: var(--ltb-text, rgba(255, 255, 255, 0.9));
-  font-size: 16px;
-  z-index: 99;
-  transition: all 0.3s ease;
-  pointer-events: auto;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 24px;
   height: 24px;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+  color: var(--ltb-text, rgba(255, 255, 255, 0.9));
+  font-size: 12px;
+  line-height: 1;
   opacity: 0.4;
-  text-shadow: 
-    -1px -1px 0 rgba(0, 0, 0, 0.8),
-    1px -1px 0 rgba(0, 0, 0, 0.8),
-    -1px 1px 0 rgba(0, 0, 0, 0.8),
-    1px 1px 0 rgba(0, 0, 0, 0.8);
+  text-shadow: -1px -1px 0 rgba(0, 0, 0, 0.8), 1px -1px 0 rgba(0, 0, 0, 0.8),
+    -1px 1px 0 rgba(0, 0, 0, 0.8), 1px 1px 0 rgba(0, 0, 0, 0.8);
+  transition: opacity 0.15s ease;
+  z-index: 99;
+  pointer-events: auto;
 }
 
-.taskbar-show-hotbar-btn:hover {
+.taskbar-show-hotbar-btn:hover,
+.taskbar-show-hotbar-btn:focus-visible {
+  background: none;
+  border: none;
+  box-shadow: none;
   opacity: 1;
-}
-
-.taskbar-show-hotbar-btn i {
-  font-size: 20px;
 }
 
 /* 태그 관리 다이얼로그 (DialogV2, lichsoma-taskbar-tagger) */
@@ -662,3 +764,213 @@
   font-size: 13px;
   pointer-events: none;
 }
+
+/* Flatten only the extension group containing the Calendar API button into the right
+ * flex row. This lets the calendar follow extensions and legacy phone buttons
+ * without moving API-owned DOM or changing other extensions' relative order. */
+#lichsoma-taskbar .taskbar-right:has([data-taskbar-extension-id="lichsoma-daily-calendar"]) > #taskbar-extension-buttons {
+  display: contents;
+}
+
+#lichsoma-taskbar :is(#taskbar-daily-calendar-btn, [data-taskbar-extension-id="lichsoma-daily-calendar"], [data-taskbar-extension-id="lichsoma-quest-tracker"]) {
+  order: 1;
+}
+
+/* Keep core taskbar actions and the clock after the calendar. */
+#lichsoma-taskbar .taskbar-right:has(#taskbar-daily-calendar-btn, [data-taskbar-extension-id="lichsoma-daily-calendar"]) > :is(#taskbar-close-btn, #taskbar-settings-btn, #taskbar-invitations-btn, .taskbar-stats) {
+  order: 2;
+}
+
+/* Native SceneNavigation in the taskbar. All layout overrides disappear on undock. */
+#taskbar-scenes-btn[hidden], #taskbar-scene-panel[hidden] { display: none; }
+#taskbar-scenes-btn { position: relative; }
+#taskbar-scenes-btn.different-scene::after {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  right: -2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff942e;
+  box-shadow: 0 0 0 2px var(--taskbar-color);
+  pointer-events: none;
+}
+
+#taskbar-scene-panel {
+  --control-size: 32px;
+  --scene-accent: var(--ltb-accent, #ffbb00);
+  --scene-border: var(--ltb-border, rgb(255 255 255 / 14%));
+  position: fixed;
+  bottom: calc(var(--taskbar-height) + 5px);
+  z-index: 9999;
+  width: min(270px, 100vw - 8px);
+  box-sizing: border-box;
+  max-height: min(500px, 50vh, 100vh - var(--taskbar-height) - 5px - var(--scene-top-limit, 12px));
+  display: flex;
+  flex-direction: column;
+  background: var(--ltb-bg, var(--taskbar-color));
+  color: var(--ltb-text, #eee);
+  font: 12px var(--ltb-font, var(--font-primary, sans-serif));
+  opacity: var(--taskbar-opacity);
+  box-shadow: 0 4px 20px rgb(0 0 0 / 50%);
+}
+.taskbar-scene-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px 4px 12px;
+  border-bottom: 1px solid var(--scene-border);
+  font-weight: 600;
+}
+#taskbar-scene-panel .taskbar-scene-pin {
+  background: transparent;
+  color: inherit;
+  width: 26px;
+  height: 26px;
+  border: none;
+  padding: 0;
+  font-size: 13px;
+}
+.taskbar-scene-pin i { margin: 0; transform: rotate(35deg); }
+.taskbar-scene-pin[aria-pressed="true"] i { transform: none; }
+#taskbar-scene-panel .taskbar-scene-pin:is(:hover, [aria-pressed="true"]) {
+  color: var(--scene-accent);
+  background: var(--ltb-hover, rgb(255 255 255 / 10%));
+}
+#taskbar-scene-panel #scene-navigation {
+  flex: 0 1 auto;
+  min-height: 0;
+  flex-wrap: nowrap;
+  padding: 8px 8px 12px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+  opacity: 1;
+  scrollbar-color: var(--ltb-muted, #777) transparent;
+}
+#taskbar-scene-panel #scene-navigation-expand,
+#taskbar-scene-panel .scene-navigation-menu:not(:has(.scene)) { display: none; }
+#taskbar-scene-panel #scene-navigation .scene-navigation-menu {
+  flex: none;
+  flex-wrap: nowrap;
+}
+#taskbar-scene-panel #scene-navigation #scene-navigation-inactive {
+  height: auto;
+  visibility: visible;
+  padding-bottom: 0;
+}
+#taskbar-scene-panel #scene-navigation .scene {
+  flex: none;
+  max-width: none;
+  font-family: inherit;
+  align-content: center;
+  padding-block: 0;
+  color: inherit;
+  background: var(--ltb-control, rgb(255 255 255 / 6%));
+  border: 1px solid transparent;
+  text-shadow: none;
+}
+#taskbar-scene-panel #scene-navigation .scene:is(.active, .view) {
+  border-color: var(--scene-accent);
+  background: var(--ltb-active, rgb(255 255 255 / 10%));
+}
+#taskbar-scene-panel #scene-navigation .scene:is(.active, .view)::after {
+  color: var(--scene-accent);
+  opacity: 1;
+}
+#taskbar-scene-panel #scene-navigation .scene:hover {
+  background: var(--ltb-hover, rgb(255 255 255 / 15%));
+}
+#taskbar-scene-panel #scene-navigation .scene:hover .scene-name { text-shadow: none; }
+
+/* Right-side menus and section boundaries */
+#lichsoma-taskbar .taskbar-extension-btn[hidden] {display:none!important}
+#lichsoma-taskbar .taskbar-right :is(#taskbar-close-btn,.taskbar-stats) {
+  position:relative;
+  margin-left:9px;
+}
+#lichsoma-taskbar .taskbar-right :is(#taskbar-close-btn,.taskbar-stats)::before {
+  content:"";
+  position:absolute;
+  left:-9px;
+  top:50%;
+  transform:translateY(-50%);
+  width:1px;
+  height:18px;
+  background:var(--ltb-border, rgb(255 255 255 / 22%));
+  pointer-events:none;
+}
+#lichsoma-taskbar .taskbar-right:not(:has(.taskbar-extension-btn:not([hidden]), .taskbar-smartphone-btn, #taskbar-daily-calendar-btn)) #taskbar-close-btn {
+  margin-left:0;
+  &::before {content:none}
+}
+#lichsoma-taskbar .taskbar-right button[aria-expanded="true"] {color:var(--ltb-accent,#ffbb00)}
+#taskbar-right-menu {
+  position:fixed;
+  bottom:calc(var(--taskbar-height) + 5px);
+  z-index:9999;
+  display:flex;
+  flex-direction:column;
+  width:min(246px,100vw - 12px);
+  max-height:min(50vh,500px);
+  background:var(--ltb-bg,var(--taskbar-color));
+  color:var(--ltb-text,#eee);
+  font:13px var(--ltb-font,var(--font-primary,sans-serif));
+  opacity:var(--taskbar-opacity);
+  box-shadow:0 4px 20px rgb(0 0 0 / 50%);
+  pointer-events:auto;
+}
+#taskbar-right-menu > header {
+  flex:none;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:9px 13px;
+  font-size:12px;
+  font-weight:600;
+  border-bottom:1px solid var(--ltb-border,rgb(255 255 255 / 14%));
+}
+#taskbar-right-menu > header span:last-child {color:var(--ltb-muted,#bbb)}
+#taskbar-right-menu [role="menu"] {
+  min-height:0;
+  overflow:hidden auto;
+  overscroll-behavior:contain;
+  scrollbar-color:var(--ltb-muted,#777) transparent;
+  padding:5px;
+}
+#taskbar-right-menu button {
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:10px;
+  width:100%;
+  padding:0 10px;
+  height:34px;
+  background:transparent;
+  color:inherit;
+  font:inherit;
+  text-shadow:none;
+  border:none;
+  box-shadow:none;
+  text-align:start;
+  cursor:pointer;
+}
+#taskbar-right-menu button:not(:disabled):is(:hover,:focus-visible) {background:var(--ltb-hover,rgb(255 255 255 / 12%))}
+#taskbar-right-menu button.active {color:var(--ltb-accent,#ffbb00)}
+#taskbar-right-menu button:disabled {opacity:.5;cursor:default}
+#taskbar-right-menu button i {flex:0 0 16px;text-align:center;margin:0}
+#taskbar-right-menu .ltb-item-name {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#taskbar-right-menu .ltb-item-badge:not([hidden]) {
+  margin-left:auto;
+  flex:none;
+  min-width:8px;
+  min-height:8px;
+  border-radius:8px;
+  background:#d63031;
+  color:white;
+  font-size:10px;
+  line-height:16px;
+}
+#taskbar-right-menu .ltb-item-badge:not(:empty) {padding:0 5px}
